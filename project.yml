@@ -38,8 +38,13 @@ targets:
         CODE_SIGN_IDENTITY: "-"
         DEVELOPMENT_TEAM: ""
         ENABLE_APP_SANDBOX: NO
-        ENABLE_HARDENED_RUNTIME: NO
+        # Hardened runtime blocks code injection (DYLD variables, unsigned libraries). Works with ad hoc signing.
+        ENABLE_HARDENED_RUNTIME: YES
         ENABLE_USER_SCRIPT_SANDBOXING: YES
+      configs:
+        Release:
+          # Release builds must not let a debugger attach (no get-task-allow).
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
 schemes:
   bandalerts:
     build:

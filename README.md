@@ -65,6 +65,8 @@ cd BandalertsCore && swift test
 
 ## Signing
 
+Release builds run with the hardened runtime (blocks code injection) and without `get-task-allow` (no debugger can attach). Install only Release builds in `/Applications`; Debug builds are for development.
+
 The app is ad hoc signed ("Sign to Run Locally"), so no Apple account is needed. Because an ad hoc signature changes on every rebuild, macOS may ask "Band Alerts wants to use your confidential information stored in Keychain" the first time a new build reads a key. Click **Always Allow**.
 
 To stop these prompts, sign in to Xcode with a free Apple ID ("Personal Team") and set `DEVELOPMENT_TEAM` and `CODE_SIGN_IDENTITY: "Apple Development"` in `project.yml`. A paid developer account is not needed for anything here.
