@@ -20,6 +20,15 @@ final class SaleBannerController {
 
     init(prefs: Preferences) { self.prefs = prefs }
 
+    /// What a click on a summary card does (opens the summary on the desk).
+    var onOpenSummary: () -> Void = {}
+
+    /// A goal was crossed, or the evening summary is due: one card, same slide.
+    func show(_ content: BannerContent) {
+        queue.append(content)
+        if !showing { next() }
+    }
+
     func show(_ sales: [Sale], multipleAccounts: Bool) {
         if sales.count > 3 {
             queue.append(.burst(sales))
@@ -34,7 +43,10 @@ final class SaleBannerController {
         showing = true
         let content = queue.removeFirst()
         let panel = self.panel ?? makePanel()
-        host?.rootView = SaleBannerView(content: content) { [weak self] in self?.dismiss() }
+        host?.rootView = SaleBannerView(content: content) { [weak self] in
+            if case .summary = content { self?.onOpenSummary() }
+            self?.dismiss()
+        }
 
         guard let screen = NSScreen.main else { return }
         let w = Self.size.width + Self.margin * 2, h = Self.size.height + Self.margin * 2
@@ -54,7 +66,9 @@ final class SaleBannerController {
         }
 
         dismissTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(Self.holdSeconds))
+            // The summary has more to read, so it stays twice as long.
+            let hold: Double = if case .summary = content { Self.holdSeconds * 2 } else { Self.holdSeconds }
+            try? await Task.sleep(for: .seconds(hold))
             guard !Task.isCancelled else { return }
             self?.dismiss()
         }
@@ -100,6 +114,10 @@ final class SaleBannerController {
 enum BannerContent {
     case sale(Sale, showAccount: Bool)
     case burst([Sale])
+    /// A goal was crossed: the title says which, the subtitle what's next.
+    case goal(title: String, subtitle: String)
+    /// The evening summary; clicking it opens the full summary on the desk.
+    case summary(DaySummary)
 }
 
 struct SaleBannerView: View {
@@ -140,6 +158,8 @@ struct SaleBannerView: View {
         switch content {
         case let .sale(s, _): SaleText.who(s, fullPlace: true)
         case let .burst(sales): "\(sales.count) new sales"
+        case let .goal(title, _): title
+        case let .summary(d): "Today: \(d.salesCount)\(d.salesHaveMore ? "+" : "") \(d.salesCount == 1 ? "sale" : "sales")"
         }
     }
 
@@ -148,6 +168,8 @@ struct SaleBannerView: View {
         case let .sale(s, showAccount): SaleText.what(s, showAccount: showAccount)
         case let .burst(sales):
             Set(sales.map(\.accountLabel)).sorted().joined(separator: " · ")
+        case let .goal(_, subtitle): subtitle
+        case let .summary(d): SummaryText.headline(d)
         }
     }
 
@@ -160,6 +182,8 @@ struct SaleBannerView: View {
                 .map { ($0.key, $0.value.reduce(0) { $0 + $1.amount }) }
                 .max { $0.1 < $1.1 }
                 .map { "+" + Money.formatShort($0.1, currency: $0.0) } ?? ""
+        case .goal: ""
+        case let .summary(d): d.total.map { Money.formatShort($0, currency: d.currency) } ?? "—"
         }
     }
 }
@@ -176,5 +200,29 @@ struct BandMark: View {
             .frame(width: 38, height: 38)
         .background(DS.Palette.ground.opacity(0.2), in: .rect(cornerRadius: DS.Radius.tile, style: .continuous))
         .accessibilityHidden(true)
+    }
+}
+
+/// Short descriptions of the day summary, shared by the card and the summary dialog.
+enum SummaryText {
+    /// The one fact that fits on the card: distance to the MRR goal, else the best account, else the top country.
+    static func headline(_ d: DaySummary) -> String {
+        if let g = d.mrrGoal, !g.isReached {
+            return "\(Money.formatShort(g.remaining, currency: d.currency)) to \(Money.formatShort(g.target, currency: d.currency)) MRR"
+        }
+        if let best = d.bestAccount { return "Best: \(best)" }
+        if let c = d.topCountry { return "Top country: \(c)" }
+        return "Click to see your day"
+    }
+
+    static func goalCard(_ event: GoalEvent, currency: String, nextTarget: Int64?) -> BannerContent {
+        switch event {
+        case let .mrrMilestone(m):
+            .goal(title: "You crossed \(Money.formatShort(m, currency: currency)) MRR",
+                  subtitle: nextTarget.map { "Next milestone: \(Money.formatShort($0, currency: currency))" } ?? "Goal reached")
+        case let .dailyGoal(g):
+            .goal(title: "Daily goal reached: \(Money.formatShort(g, currency: currency))",
+                  subtitle: "Everything from here is extra today")
+        }
     }
 }

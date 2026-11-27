@@ -40,6 +40,12 @@ cd BandalertsCore && swift test
 
 **Refresh.** The app polls every 30 seconds. Polling pauses while the Mac sleeps, the displays sleep, or the screen is locked, and runs a refresh on wake or unlock.
 
+**Goals.** The Goals widget shows progress to your next MRR milestone ($1k, $5k, $10k, $25k…, or a custom goal) and, if you set one, today's revenue goal. Crossing either slides in a card once; goals already passed when the app opened aren't celebrated. Goals count every account, whatever the switcher shows.
+
+**Evening summary.** Once a day at the time you choose (default 8 PM), a card slides in with today's revenue and sales; click it for the full summary (best account, top country, distance to your goals). **Sales → Show Today's Summary** opens it any time.
+
+**Account switcher and sizes.** The desk menu bar's **Accounts** menu shows all accounts combined or one at a time; the widgets, menu bar total and summary follow it, while sale cards still arrive for every account. Right-click a widget → **Size** for Compact, Regular or Large (Large lists show more rows).
+
 **Sales.** Each refresh also reads today's charges (one page of 100, newest first). A charge Band Alerts hasn't seen before slides down as a card for five seconds, with a soft sound unless **Sale Sound** is off. Sales from before the app started never get a card. A renewal is marked "Renewal"; first payments and one-off purchases aren't. More than three at once collapse into one card.
 
 **Errors.** A failed refresh keeps the last good value and says so in words (the menu adds "cached"; the Today widget says "Couldn't refresh"). The app never shows 0 in place of an error:

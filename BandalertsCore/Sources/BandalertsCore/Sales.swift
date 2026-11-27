@@ -82,6 +82,8 @@ public struct Sale: Sendable, Equatable, Identifiable, Codable {
     }
 
     public var id: String
+    /// Set by the app once it knows which account the sale came from.
+    public var accountID: UUID?
     public var accountLabel: String
     public var amount: Int64
     public var currency: String
@@ -92,14 +94,16 @@ public struct Sale: Sendable, Equatable, Identifiable, Codable {
     public var place: String?
     /// "Pro monthly", "Starter", or nil when Stripe doesn't say.
     public var plan: String?
+    /// ISO country code as Stripe gives it ("US"), when known.
+    public var country: String?
 
     public var formattedAmount: String { Money.format(amount, currency: currency) }
 
-    public init(id: String, accountLabel: String, amount: Int64, currency: String, created: Date, kind: Kind,
-                customerFirstName: String?, place: String?, plan: String?) {
-        self.id = id; self.accountLabel = accountLabel; self.amount = amount; self.currency = currency
-        self.created = created; self.kind = kind; self.customerFirstName = customerFirstName
-        self.place = place; self.plan = plan
+    public init(id: String, accountID: UUID? = nil, accountLabel: String, amount: Int64, currency: String, created: Date,
+                kind: Kind, customerFirstName: String?, place: String?, plan: String?, country: String? = nil) {
+        self.id = id; self.accountID = accountID; self.accountLabel = accountLabel; self.amount = amount
+        self.currency = currency; self.created = created; self.kind = kind; self.customerFirstName = customerFirstName
+        self.place = place; self.plan = plan; self.country = country
     }
 
     /// nil for charges that aren't a completed sale (failed, pending).
@@ -116,9 +120,10 @@ public struct Sale: Sendable, Equatable, Identifiable, Codable {
         kind = invoice?.billingReason == "subscription_cycle" ? .renewal : .new
         customerFirstName = Self.firstName(customer?.deleted == true ? nil : customer?.name)
             ?? Self.firstName(charge.billingDetails?.name)
-        place = Self.place(city: charge.billingDetails?.address?.city ?? customer?.address?.city,
-                           country: charge.billingDetails?.address?.country ?? customer?.address?.country
-                               ?? charge.paymentMethodDetails?.card?.country)
+        let countryCode = charge.billingDetails?.address?.country ?? customer?.address?.country
+            ?? charge.paymentMethodDetails?.card?.country
+        country = countryCode?.isEmpty == false ? countryCode : nil
+        place = Self.place(city: charge.billingDetails?.address?.city ?? customer?.address?.city, country: countryCode)
         plan = invoice?.lines?.data.compactMap(\.price).first.map { price in
             let name = price.product.flatMap { productNames[$0] } ?? price.nickname
             return [name, Self.cadence(price.recurring)].compactMap { $0 }.joined(separator: " ")

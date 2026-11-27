@@ -30,6 +30,11 @@ final class AppModel {
     /// Called with each refresh's new sales, oldest first. Never called for sales that
     /// happened before the app started watching.
     @ObservationIgnored var onNewSales: (([Sale]) -> Void)?
+    /// Called when a goal is crossed (never for one already passed at launch).
+    @ObservationIgnored var onGoal: ((GoalEvent, String) -> Void)?
+    /// Called once a day at the evening summary time.
+    @ObservationIgnored var onSummaryDue: ((DaySummary) -> Void)?
+    @ObservationIgnored private var goalTracker = GoalTracker()
 
     @ObservationIgnored let prefs = Preferences()
     @ObservationIgnored let layout = DeskLayout()
@@ -83,7 +88,60 @@ final class AppModel {
     }
 
     var summary: Summary {
-        Summary.make(accounts.compactMap { readings[$0.id] }, now: now)
+        Summary.make(visibleAccounts.compactMap { readings[$0.id] }, now: now)
+    }
+
+    // MARK: Account switcher
+
+    /// The accounts the desk and menu bar show: all of them, or the one picked in the switcher.
+    var visibleAccounts: [Account] {
+        guard let id = prefs.accountFilter, let one = accounts.first(where: { $0.id == id }) else { return accounts }
+        return [one]
+    }
+
+    /// "All accounts", or the picked account's name.
+    var visibleAccountsTitle: String {
+        visibleAccounts.count == accounts.count ? "All accounts" : (visibleAccounts.first?.label ?? "All accounts")
+    }
+
+    func showAccount(_ id: UUID?) {
+        prefs.accountFilter = id
+        publishSales()
+    }
+
+    // MARK: Goals and summary
+
+    /// Progress toward the next MRR milestone (or the custom MRR goal).
+    var mrrGoal: Goals.Progress? {
+        guard let mrr = summary.mrr else { return nil }
+        return Goals.Progress(current: mrr, target: Goals.mrrTarget(for: mrr, custom: prefs.mrrGoal))
+    }
+
+    /// Progress toward today's revenue goal, when one is set.
+    var dailyGoal: Goals.Progress? {
+        guard let goal = prefs.dailyGoal, goal > 0 else { return nil }
+        return Goals.Progress(current: summary.total ?? 0, target: goal)
+    }
+
+    var daySummary: DaySummary {
+        DaySummary.make(summary: summary, sales: sales, salesHaveMore: salesHaveMore, mrrGoal: mrrGoal)
+    }
+
+    /// Shows the summary on the desk, as a dialog.
+    func showSummary() {
+        withAnimation(DS.Motion.standard) { screen = .summary }
+        revealWindow()
+    }
+
+    /// Called every minute: at the chosen evening time, once a day, a summary card slides in.
+    func checkEveningSummary(at date: Date = .now) {
+        guard prefs.summaryEnabled, !accounts.isEmpty else { return }
+        let cal = Calendar.current
+        let minutes = cal.component(.hour, from: date) * 60 + cal.component(.minute, from: date)
+        let today = cal.startOfDay(for: date)
+        guard minutes >= prefs.summaryMinutes, prefs.summaryLastShown.map({ $0 < today }) ?? true else { return }
+        prefs.summaryLastShown = today
+        onSummaryDue?(daySummary)
     }
 
     var lastUpdated: Date? {
@@ -167,7 +225,10 @@ final class AppModel {
             guard let account = accounts.first(where: { $0.id == id }) else { continue }
             switch result {
             case .success(var page):
-                for i in page.sales.indices { page.sales[i].accountLabel = account.label }
+                for i in page.sales.indices {
+                    page.sales[i].accountLabel = account.label
+                    page.sales[i].accountID = id
+                }
                 salesPages[id] = (dayStart, page)
                 salesErrors[id] = nil
                 fresh += salesTracker.newSales(page.sales, account: id)
@@ -180,15 +241,23 @@ final class AppModel {
         now = Date()
         publishSales()
         if !fresh.isEmpty { onNewSales?(fresh.sorted { $0.created < $1.created }) }
+
+        // Goals follow everything (not the switcher): crossing one is news for the whole business.
+        let all = Summary.make(accounts.compactMap { readings[$0.id] }, now: now)
+        for event in goalTracker.check(mrr: all.mrr, customMRRGoal: prefs.mrrGoal, todayTotal: all.total,
+                                       dailyGoal: prefs.dailyGoal, day: DayWindow.containing(now)) {
+            onGoal?(event, all.totalCurrency)
+        }
+        checkEveningSummary()
     }
 
     private func publishSales() {
         let dayStart = DayWindow.containing(now).start
-        let ids = Set(accounts.map(\.id))
+        let ids = Set(visibleAccounts.map(\.id))
         let today = salesPages.filter { $0.value.start == dayStart && ids.contains($0.key) }
         sales = today.values.flatMap(\.page.sales).sorted { $0.created > $1.created }
         salesHaveMore = today.values.contains { $0.page.hasMore }
-        salesError = accounts.lazy.compactMap { self.salesErrors[$0.id] }.first
+        salesError = visibleAccounts.lazy.compactMap { self.salesErrors[$0.id] }.first
     }
 
     private nonisolated static func fetchSales(
@@ -271,6 +340,7 @@ final class AppModel {
         try? keychain.delete(account: id)
         keyCache[id] = nil
         accounts.removeAll { $0.id == id }
+        if prefs.accountFilter == id { prefs.accountFilter = nil }
         readings[id] = nil
         salesPages[id] = nil
         salesErrors[id] = nil
@@ -304,15 +374,17 @@ struct AccountStore {
 enum AppScreen: Equatable {
     case desk
     case settings(SettingsTab)
+    case summary
 }
 
 enum SettingsTab: String, CaseIterable, Identifiable {
-    case accounts, sales, desk
+    case accounts, sales, goals, desk
     var id: String { rawValue }
     var title: String {
         switch self {
         case .accounts: "Accounts"
         case .sales: "Sales"
+        case .goals: "Goals"
         case .desk: "Desk"
         }
     }
@@ -320,6 +392,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         switch self {
         case .accounts: "person.2.fill"
         case .sales: "banknote.fill"
+        case .goals: "flag.checkered"
         case .desk: "rectangle.3.group.fill"
         }
     }

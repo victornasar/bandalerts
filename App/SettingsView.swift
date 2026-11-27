@@ -33,6 +33,7 @@ struct SettingsDialog: View {
                             switch tab {
                             case .accounts: AccountsSettingsView()
                             case .sales: SalesSettingsView()
+                            case .goals: GoalsSettingsView()
                             case .desk: DeskSettingsView()
                             }
                         }
@@ -139,7 +140,8 @@ extension SettingsTab {
         switch self {
         case .accounts: "stripe key restricted keychain add remove rename test"
         case .sales: "sound sample card notification permissions"
-        case .desk: "background wallpaper widgets layout reset today latest sales accounts"
+        case .goals: "goal milestone mrr daily target evening summary time"
+        case .desk: "background wallpaper widgets layout reset size compact large today latest sales accounts"
         }
     }
 }
@@ -368,6 +370,12 @@ struct DeskSettingsView: View {
                           footer: "Drag a widget anywhere on the desk. Right-click one to remove it.") {
                 ForEach(DeskWidgetKind.allCases) { kind in
                     SettingsRow(title: kind.title, detail: kind.detail) {
+                        Picker("", selection: Binding(get: { layout.size(of: kind) }, set: { layout.setSize(kind, $0) })) {
+                            ForEach(WidgetSize.allCases) { Text($0.title).tag($0) }
+                        }
+                        .labelsHidden()
+                        .fixedSize()
+                        .disabled(layout.missing.contains(kind))
                         Toggle("", isOn: Binding(
                             get: { !layout.missing.contains(kind) },
                             set: { on in withAnimation(DS.Motion.standard) { on ? layout.add(kind) : layout.remove(kind) } }
@@ -390,6 +398,87 @@ extension DeskWidgetKind {
         case .today: "Today's total, MRR, and one band per sale."
         case .sales: "Your latest three sales."
         case .accounts: "Each account's net today, and the total."
+        case .goal: "Progress to your next MRR milestone and today's goal."
         }
+    }
+}
+
+// MARK: Goals
+
+struct GoalsSettingsView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var prefs = model.prefs
+        VStack(alignment: .leading, spacing: 0) {
+            SettingsGroup(title: "MRR milestone",
+                          footer: "Crossing a milestone slides in a card, once. Milestones you'd already passed when Band Alerts opened are never celebrated.") {
+                SettingsRow(title: "Target", detail: "Follow $1k → $5k → $10k → $25k…, or set your own.") {
+                    Picker("", selection: Binding(get: { prefs.mrrGoal == nil ? 0 : 1 },
+                                                  set: { prefs.mrrGoal = $0 == 0 ? nil : (prefs.mrrGoal ?? model.mrrGoal?.target ?? 100_000) })) {
+                        Text("Next milestone").tag(0)
+                        Text("Custom").tag(1)
+                    }
+                    .labelsHidden()
+                    .fixedSize()
+                }
+                if prefs.mrrGoal != nil {
+                    SettingsRow(title: "Custom MRR goal", detail: "In US dollars.") {
+                        DollarField(value: $prefs.mrrGoal)
+                    }
+                }
+                if let g = model.mrrGoal {
+                    SettingsRow(title: "Progress", detail: g.isReached ? "Reached." : "\(Money.formatShort(g.remaining, currency: "usd")) to go.") {
+                        Text("\(Int((g.fraction * 100).rounded(.down)))%").font(DS.Typography.amount).foregroundStyle(DS.Palette.text)
+                    }
+                }
+            }
+            SettingsGroup(title: "Daily goal") {
+                SettingsRow(title: "Daily revenue goal", detail: "Today's net volume across your accounts. A card slides in when you reach it.") {
+                    Toggle("", isOn: Binding(get: { prefs.dailyGoal != nil },
+                                             set: { prefs.dailyGoal = $0 ? (prefs.dailyGoal ?? 100_000) : nil }))
+                        .toggleStyle(.switch).labelsHidden()
+                }
+                if prefs.dailyGoal != nil {
+                    SettingsRow(title: "Amount", detail: "In US dollars.") {
+                        DollarField(value: $prefs.dailyGoal)
+                    }
+                }
+            }
+            SettingsGroup(title: "Evening summary",
+                          footer: "Revenue, number of sales, best account, top country, and how far you are from your goals. Click the card to see it in full.") {
+                SettingsRow(title: "Summarise my day", detail: "A card slides in once a day at this time.") {
+                    Toggle("", isOn: $prefs.summaryEnabled).toggleStyle(.switch).labelsHidden()
+                }
+                if prefs.summaryEnabled {
+                    SettingsRow(title: "Time", detail: "Your Mac's local time.") {
+                        DatePicker("", selection: Binding(
+                            get: { Calendar.current.date(bySettingHour: prefs.summaryMinutes / 60, minute: prefs.summaryMinutes % 60, second: 0, of: .now) ?? .now },
+                            set: {
+                                let c = Calendar.current.dateComponents([.hour, .minute], from: $0)
+                                prefs.summaryMinutes = (c.hour ?? 20) * 60 + (c.minute ?? 0)
+                                prefs.summaryLastShown = nil
+                            }), displayedComponents: .hourAndMinute)
+                        .labelsHidden()
+                    }
+                }
+                SettingsRow(title: "Today's summary", detail: "Open it now.") {
+                    Button("Show Summary") { model.showSummary() }
+                }
+            }
+        }
+    }
+}
+
+/// A whole-dollar amount field bound to minor units.
+struct DollarField: View {
+    @Binding var value: Int64?
+
+    var body: some View {
+        TextField("", value: Binding(get: { Int((value ?? 0) / 100) }, set: { value = max(Int64($0), 1) * 100 }),
+                  format: .currency(code: "USD").precision(.fractionLength(0)))
+            .textFieldStyle(.roundedBorder)
+            .multilineTextAlignment(.trailing)
+            .frame(width: 140)
     }
 }

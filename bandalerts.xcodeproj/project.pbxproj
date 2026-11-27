@@ -10,6 +10,7 @@
 		080A119618BC14780D0E15A6 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 281D84111D602B1DCB0898A2 /* KeychainStore.swift */; };
 		10DE95957CA7037BD4F61494 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47B77ABFA89C4F3B5AEC0865 /* WidgetViews.swift */; };
 		1638A9B4954ACBA02E8706D2 /* PowerObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 946E80985C8123C8FEB8A709 /* PowerObserver.swift */; };
+		34E338F7954F878008E336C4 /* DeskMenus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7957446277487A3791231566 /* DeskMenus.swift */; };
 		73626F7CF5692D696A0AFF60 /* RevenueViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23A9B2F90834877BCD114D6C /* RevenueViews.swift */; };
 		7669923AADA3F7EC9E4B58F6 /* Desk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DD74448A01453F3F9640CD1 /* Desk.swift */; };
 		8DC211C9505F2E022F77D39C /* BandalertsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8D1BA02AA444B3EA5B38A1F /* BandalertsApp.swift */; };
@@ -33,6 +34,7 @@
 		47B77ABFA89C4F3B5AEC0865 /* WidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetViews.swift; sourceTree = "<group>"; };
 		6340A87A60A3E474DA216D02 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		76089B8D47B3823A7042A957 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+		7957446277487A3791231566 /* DeskMenus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeskMenus.swift; sourceTree = "<group>"; };
 		7DD74448A01453F3F9640CD1 /* Desk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Desk.swift; sourceTree = "<group>"; };
 		8341B5E39427BAE4528DE62F /* BandAlerts.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BandAlerts.entitlements; sourceTree = "<group>"; };
 		946E80985C8123C8FEB8A709 /* PowerObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PowerObserver.swift; sourceTree = "<group>"; };
@@ -89,6 +91,7 @@
 				76089B8D47B3823A7042A957 /* DesignSystem.swift */,
 				15178688C0203B50DE3476E8 /* DesignSystemSpecimen.swift */,
 				7DD74448A01453F3F9640CD1 /* Desk.swift */,
+				7957446277487A3791231566 /* DeskMenus.swift */,
 				281D84111D602B1DCB0898A2 /* KeychainStore.swift */,
 				946E80985C8123C8FEB8A709 /* PowerObserver.swift */,
 				0880452B0DDDAF99ACB4D0C6 /* Preferences.swift */,
@@ -181,6 +184,7 @@
 				E395F8C81FC8C474B964C0E3 /* DesignSystem.swift in Sources */,
 				FABC517EB65EF3F08DEF7FA7 /* DesignSystemSpecimen.swift in Sources */,
 				7669923AADA3F7EC9E4B58F6 /* Desk.swift in Sources */,
+				34E338F7954F878008E336C4 /* DeskMenus.swift in Sources */,
 				080A119618BC14780D0E15A6 /* KeychainStore.swift in Sources */,
 				1638A9B4954ACBA02E8706D2 /* PowerObserver.swift in Sources */,
 				A2D56311024BC93E2EA57E22 /* Preferences.swift in Sources */,

@@ -105,14 +105,15 @@ struct TodayWidgetView: View {
     }
 }
 
-/// Latest Sales: the newest three.
+/// Latest Sales: the newest few (three, or six when Large).
 struct SalesWidgetView: View {
     let snapshot: WidgetSnapshot?
     let date: Date
+    var maxRows = 3
 
     var body: some View {
         if let snap = snapshot, !snap.rows.isEmpty {
-            let sales = snap.isForToday(at: date) ? snap.latestSales : []
+            let sales = snap.isForToday(at: date) ? Array(snap.latestSales.prefix(maxRows)) : []
             VStack(alignment: .leading, spacing: 0) {
                 WidgetHeader(title: "Latest sales") {
                     if let last = sales.first {
@@ -179,6 +180,7 @@ struct SaleRowView: View {
 struct AccountsWidgetView: View {
     let snapshot: WidgetSnapshot?
     let date: Date
+    var maxRows = 4
 
     var body: some View {
         if let snap = snapshot, !snap.rows.isEmpty {
@@ -187,7 +189,7 @@ struct AccountsWidgetView: View {
                 WidgetHeader(title: "Accounts")
                     .padding(.bottom, DS.Space.related)
                 VStack(spacing: DS.Space.related - 2) {
-                    ForEach(Array(snap.rows.prefix(4).enumerated()), id: \.offset) { _, row in
+                    ForEach(Array(snap.rows.prefix(maxRows).enumerated()), id: \.offset) { _, row in
                         HStack(alignment: .firstTextBaseline, spacing: DS.Space.related - 2) {
                             Text(row.label).font(T.title).foregroundStyle(P.text)
                             if row.isStale {
@@ -202,8 +204,8 @@ struct AccountsWidgetView: View {
                         .lineLimit(1)
                     }
                 }
-                if snap.rows.count > 4 {
-                    Text("+\(snap.rows.count - 4) more").font(T.small).foregroundStyle(P.textFaint).padding(.top, DS.Space.tight)
+                if snap.rows.count > maxRows {
+                    Text("+\(snap.rows.count - maxRows) more").font(T.small).foregroundStyle(P.textFaint).padding(.top, DS.Space.tight)
                 }
                 Spacer(minLength: 0)
                 Rectangle().fill(P.border).frame(height: DS.hairline * 2)
@@ -221,6 +223,68 @@ struct AccountsWidgetView: View {
         } else {
             EmptyStateView()
         }
+    }
+}
+
+/// Goals: progress toward the next MRR milestone, and today's revenue goal when one is set.
+struct GoalWidgetView: View {
+    let mrr: Goals.Progress?
+    let daily: Goals.Progress?
+    let currency: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            WidgetHeader(title: "Goals")
+                .padding(.bottom, DS.Space.item)
+            if let mrr {
+                GoalBar(label: "MRR", progress: mrr, currency: currency)
+            } else {
+                Text("MRR appears after the first refresh.").font(T.body).foregroundStyle(P.textMuted)
+            }
+            Spacer(minLength: DS.Space.related)
+            if let daily {
+                GoalBar(label: "Today", progress: daily, currency: currency)
+            } else {
+                Text("Set a daily revenue goal in Settings → Goals.").font(T.small).foregroundStyle(P.textFaint)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+}
+
+struct GoalBar: View {
+    let label: String
+    let progress: Goals.Progress
+    let currency: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(label).font(T.label).foregroundStyle(P.textMuted)
+                Spacer()
+                Text(Money.formatShort(progress.current, currency: currency))
+                    .font(T.amount).foregroundStyle(P.text)
+                Text("of " + Money.formatShort(progress.target, currency: currency))
+                    .font(T.small).foregroundStyle(P.textMuted)
+            }
+            .monospacedDigit()
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(P.border)
+                    Capsule().fill(P.brand)
+                        .frame(width: max(geo.size.width * progress.fraction, progress.current > 0 ? 6 : 0))
+                }
+            }
+            .frame(height: 6)
+            .animation(DS.Motion.band, value: progress.fraction)
+            Text(progress.isReached
+                 ? "Reached"
+                 : "\(Int((progress.fraction * 100).rounded(.down)))% · \(Money.formatShort(progress.remaining, currency: currency)) to go")
+                .font(T.caption)
+                .foregroundStyle(progress.isReached ? P.brandLight : P.textFaint)
+                .monospacedDigit()
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

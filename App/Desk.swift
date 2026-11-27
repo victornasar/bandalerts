@@ -7,7 +7,7 @@ import SwiftUI
 
 /// The widgets that can live on the desk. Each appears at most once.
 enum DeskWidgetKind: String, Codable, CaseIterable, Identifiable {
-    case today, sales, accounts
+    case today, sales, accounts, goal
     var id: String { rawValue }
 
     var title: String {
@@ -15,22 +15,69 @@ enum DeskWidgetKind: String, Codable, CaseIterable, Identifiable {
         case .today: "Today"
         case .sales: "Latest Sales"
         case .accounts: "Accounts"
+        case .goal: "Goals"
         }
     }
 
-    var size: CGSize {
-        switch self {
-        case .today: CGSize(width: 170, height: 170)
-        case .sales, .accounts: CGSize(width: 360, height: 170)
+    /// Drawing size before scaling. Lists grow taller when Large so they show more rows.
+    func baseSize(_ size: WidgetSize) -> CGSize {
+        switch (self, size) {
+        case (.today, _): CGSize(width: 170, height: 170)
+        case (.sales, .large), (.accounts, .large): CGSize(width: 360, height: 300)
+        case (.sales, _), (.accounts, _), (.goal, _): CGSize(width: 360, height: 170)
         }
     }
+
+    /// Compact shrinks everything; Large enlarges the glanceable widgets and lengthens the lists.
+    func scale(_ size: WidgetSize) -> CGFloat {
+        switch size {
+        case .compact: 0.85
+        case .regular: 1
+        case .large: (self == .sales || self == .accounts) ? 1 : 1.35
+        }
+    }
+
+    func frame(_ size: WidgetSize) -> CGSize {
+        let base = baseSize(size), k = scale(size)
+        return CGSize(width: base.width * k, height: base.height * k)
+    }
+
+    /// How many rows a list widget shows at this size.
+    func rows(_ size: WidgetSize) -> Int {
+        switch (self, size) {
+        case (.sales, .large): 6
+        case (.accounts, .large): 8
+        case (.accounts, _): 4
+        default: 3
+        }
+    }
+}
+
+enum WidgetSize: String, Codable, CaseIterable, Identifiable {
+    case compact, regular, large
+    var id: String { rawValue }
+    var title: String { rawValue.capitalized }
 }
 
 struct PlacedWidget: Codable, Equatable, Identifiable {
     var kind: DeskWidgetKind
     /// Top-left corner on the desk, in points.
     var origin: CGPoint
+    var size: WidgetSize = .regular
     var id: DeskWidgetKind { kind }
+    var frame: CGSize { kind.frame(size) }
+
+    init(kind: DeskWidgetKind, origin: CGPoint, size: WidgetSize = .regular) {
+        self.kind = kind; self.origin = origin; self.size = size
+    }
+
+    // Layouts saved before sizes existed have no `size`.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        kind = try c.decode(DeskWidgetKind.self, forKey: .kind)
+        origin = try c.decode(CGPoint.self, forKey: .origin)
+        size = try c.decodeIfPresent(WidgetSize.self, forKey: .size) ?? .regular
+    }
 }
 
 /// Which widgets are on the desk and where. Saved to UserDefaults; the last-touched widget
@@ -50,7 +97,13 @@ final class DeskLayout {
         if let data = UserDefaults.standard.data(forKey: Self.key),
            let saved = try? JSONDecoder().decode([PlacedWidget].self, from: data) {
             placed = saved
+            // Layouts saved before the Goals widget existed get it once, below the others.
+            if !UserDefaults.standard.bool(forKey: "desk.layout.hasGoal"), !saved.contains(where: { $0.kind == .goal }) {
+                placed.append(PlacedWidget(kind: .goal, origin: CGPoint(x: 420, y: 250)))
+            }
+            UserDefaults.standard.set(true, forKey: "desk.layout.hasGoal")
         } else {
+            UserDefaults.standard.set(true, forKey: "desk.layout.hasGoal")
             placed = Self.defaultLayout
         }
     }
@@ -68,6 +121,7 @@ final class DeskLayout {
         PlacedWidget(kind: .today, origin: CGPoint(x: 40, y: 60)),
         PlacedWidget(kind: .sales, origin: CGPoint(x: 230, y: 60)),
         PlacedWidget(kind: .accounts, origin: CGPoint(x: 40, y: 250)),
+        PlacedWidget(kind: .goal, origin: CGPoint(x: 420, y: 250)),
     ]
 
     var missing: [DeskWidgetKind] { DeskWidgetKind.allCases.filter { k in !placed.contains { $0.kind == k } } }
@@ -97,7 +151,17 @@ final class DeskLayout {
         guard let i = placed.firstIndex(where: { $0.kind == kind }) else { return }
         let snapped = CGPoint(x: (origin.x / Self.grid).rounded() * Self.grid,
                               y: (origin.y / Self.grid).rounded() * Self.grid)
-        placed[i].origin = Self.clamp(snapped, size: kind.size, canvas: canvas)
+        placed[i].origin = Self.clamp(snapped, size: placed[i].frame, canvas: canvas)
+        save()
+    }
+
+    func size(of kind: DeskWidgetKind) -> WidgetSize {
+        placed.first { $0.kind == kind }?.size ?? .regular
+    }
+
+    func setSize(_ kind: DeskWidgetKind, _ size: WidgetSize) {
+        guard let i = placed.firstIndex(where: { $0.kind == kind }) else { return }
+        placed[i].size = size
         save()
     }
 
@@ -156,10 +220,13 @@ struct DeskView: View {
             DeskMenuBar(layout: layout, prefs: prefs)
         }
         // Settings opens as a dialog: the whole desk blurs and dims behind it.
-        .blur(radius: settingsTab == nil ? 0 : 8)
+        .blur(radius: model.screen == .desk ? 0 : 8)
         .overlay {
             if let tab = settingsTab {
                 SettingsDialog(tab: tab)
+                    .transition(.opacity.combined(with: .scale(scale: 0.98)))
+            } else if model.screen == .summary {
+                SummaryDialog()
                     .transition(.opacity.combined(with: .scale(scale: 0.98)))
             }
         }
@@ -177,21 +244,28 @@ struct DeskWidgetView: View {
     let canvas: CGSize
     let layout: DeskLayout
 
+    @Environment(AppModel.self) private var model
     @GestureState private var drag: CGSize = .zero
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let size = item.kind.size
-        let resting = DeskLayout.clamp(item.origin, size: size, canvas: canvas)
+        let frame = item.frame
+        let base = item.kind.baseSize(item.size)
+        let rows = item.kind.rows(item.size)
+        let resting = DeskLayout.clamp(item.origin, size: frame, canvas: canvas)
         let dragging = drag != .zero
 
-        DeskCard(size: size) {
+        DeskCard(size: base) {
             switch item.kind {
             case .today: TodayWidgetView(snapshot: snapshot, date: date)
-            case .sales: SalesWidgetView(snapshot: snapshot, date: date)
-            case .accounts: AccountsWidgetView(snapshot: snapshot, date: date)
+            case .sales: SalesWidgetView(snapshot: snapshot, date: date, maxRows: rows)
+            case .accounts: AccountsWidgetView(snapshot: snapshot, date: date, maxRows: rows)
+            case .goal: GoalWidgetView(mrr: model.mrrGoal, daily: model.dailyGoal, currency: snapshot.totalCurrency)
             }
         }
+        .scaleEffect(item.kind.scale(item.size), anchor: .topLeading)
+        .frame(width: frame.width, height: frame.height, alignment: .topLeading)
+        .animation(DS.Motion.standard, value: item.size)
         .scaleEffect(dragging && !reduceMotion ? 1.03 : 1)
         .shadow(color: dragging ? DS.Elevation.lifted.color : .clear, radius: DS.Elevation.lifted.radius, y: DS.Elevation.lifted.y)
         .animation(DS.Motion.quick, value: dragging)
@@ -207,6 +281,10 @@ struct DeskWidgetView: View {
                 }
         )
         .contextMenu {
+            Picker("Size", selection: Binding(get: { item.size }, set: { layout.setSize(item.kind, $0) })) {
+                ForEach(WidgetSize.allCases) { Text($0.title).tag($0) }
+            }
+            Divider()
             Button("Remove \(item.kind.title) Widget") { withAnimation { layout.remove(item.kind) } }
         }
         .transition(.scale(scale: 0.9).combined(with: .opacity))
@@ -223,6 +301,7 @@ struct DeskMenuBar: View {
     @Environment(AppModel.self) private var model
     let layout: DeskLayout
     @Bindable var prefs: Preferences
+    @State private var menus = DeskMenuController()
 
     var body: some View {
         HStack(spacing: 2) {
@@ -230,38 +309,17 @@ struct DeskMenuBar: View {
                 .buttonStyle(.plain)
                 .help("Desk")
 
-            BarMenu("Band Alerts", bold: true) {
-                Button("Desk") { model.showDesk() }
-                Button("Settings…") { model.showSettings() }.keyboardShortcut(",")
-                Divider()
-                Button("Quit Band Alerts") { NSApp.terminate(nil) }.keyboardShortcut("q")
-            }
-            BarMenu("Widgets") {
-                ForEach(DeskWidgetKind.allCases) { kind in
-                    let onDesk = !layout.missing.contains(kind)
-                    Button(onDesk ? "Remove \(kind.title)" : "Add \(kind.title)") {
-                        withAnimation(DS.Motion.standard) { onDesk ? layout.remove(kind) : layout.add(kind) }
-                    }
-                }
-                Divider()
-                Button("Reset Layout") { withAnimation(DS.Motion.standard) { layout.reset() } }
-            }
-            BarMenu("Sales") {
-                Button("Refresh Now") { model.refreshNow() }.keyboardShortcut("r")
-                Button("Show Sample Sale") { model.showSampleSale() }
-                Toggle("Play Sale Sound", isOn: $prefs.saleSound)
-            }
-            BarMenu("View") {
-                Picker("Background", selection: $prefs.deskBackground) {
-                    ForEach(Preferences.DeskBackground.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.inline)
+            ForEach(DeskMenu.allCases) { menu in
+                MenuTitle(menu: menu, controller: menus)
             }
 
             Spacer(minLength: DS.Space.group)
 
             statusItems
         }
+        .coordinateSpace(.named(DeskMenuController.space))
+        .background(HostViewReader { menus.hostView = $0 })
+        .onAppear { menus.configure(model: model, layout: layout, prefs: prefs) }
         .padding(.leading, layout.isFullScreen ? 6 : 76)     // clear of the traffic lights
         .padding(.trailing, 12)
         .frame(height: Self.height)
@@ -277,6 +335,12 @@ struct DeskMenuBar: View {
         HStack(spacing: DS.Space.inset) {
             if !model.accounts.isEmpty {
                 let s = model.summary
+                if model.visibleAccounts.count != model.accounts.count {
+                    Text(model.visibleAccountsTitle)
+                        .padding(.horizontal, DS.Space.related)
+                        .padding(.vertical, 2)
+                        .background(DS.Palette.raised, in: Capsule())
+                }
                 if model.isPaused {
                     Text("Paused").foregroundStyle(DS.Palette.textMuted)
                 } else if s.totalIsStale || s.totalIsIncomplete {
@@ -306,33 +370,6 @@ struct DeskMenuBar: View {
     }
 }
 
-/// One title in the desk's menu bar. Highlights like a Mac menu title.
-struct BarMenu<Content: View>: View {
-    let title: String
-    var bold = false
-    @ViewBuilder var content: Content
-    @State private var hovering = false
-
-    init(_ title: String, bold: Bool = false, @ViewBuilder content: () -> Content) {
-        self.title = title
-        self.bold = bold
-        self.content = content()
-    }
-
-    var body: some View {
-        Menu { content } label: {
-            Text(title).font(bold ? DS.Typography.menuBold : DS.Typography.menu)
-        }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .padding(.horizontal, 8)
-        .padding(.vertical, 3)
-        .background(hovering ? DS.Palette.raised : .clear, in: .rect(cornerRadius: 5))
-        .onHover { hovering = $0 }
-    }
-}
 
 /// First run: nothing to show until a Stripe key is added.
 struct ConnectCard: View {
@@ -435,5 +472,75 @@ final class DeskWindowController: NSObject, NSWindowDelegate {
         }
         NSApp.activate()
         window?.makeKeyAndOrderFront(nil)
+    }
+}
+
+// MARK: Summary
+
+/// Today's summary as a dialog over the desk: the evening card, in full.
+struct SummaryDialog: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let d = model.daySummary
+        ZStack {
+            DS.Palette.ground.opacity(0.55)
+                .contentShape(.rect)
+                .onTapGesture { model.showDesk() }
+
+            VStack(alignment: .leading, spacing: DS.Space.inset) {
+                HStack {
+                    Logomark(size: 18)
+                    Text(Date.now.formatted(.dateTime.weekday(.wide).month(.wide).day()))
+                        .font(DS.Typography.label)
+                        .foregroundStyle(DS.Palette.textMuted)
+                    Spacer()
+                    Button { model.showDesk() } label: {
+                        Image(systemName: "xmark").font(DS.Typography.label).foregroundStyle(DS.Palette.textMuted)
+                    }
+                    .buttonStyle(.plain)
+                    .keyboardShortcut(.cancelAction)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(d.total.map { Money.format($0, currency: d.currency) } ?? "—")
+                        .font(DS.Typography.display)
+                        .monospacedDigit()
+                        .foregroundStyle(DS.Palette.text)
+                    Text(model.visibleAccountsTitle == "All accounts" ? "Today, all accounts" : "Today, \(model.visibleAccountsTitle)")
+                        .font(DS.Typography.small)
+                        .foregroundStyle(DS.Palette.textMuted)
+                }
+                VStack(spacing: 0) {
+                    row("Sales", d.salesCount == 0 ? "None yet" : "\(d.salesCount)\(d.salesHaveMore ? "+" : "")")
+                    if let best = d.bestAccount { row("Best account", best) }
+                    row("Top country", d.topCountry ?? "—")
+                    if let g = d.mrrGoal {
+                        row("MRR goal", g.isReached ? "Reached" : "\(Money.formatShort(g.remaining, currency: d.currency)) to \(Money.formatShort(g.target, currency: d.currency))")
+                    }
+                    if let g = model.dailyGoal {
+                        row("Daily goal", g.isReached ? "Reached" : "\(Money.formatShort(g.remaining, currency: d.currency)) to go")
+                    }
+                }
+                .background(DS.Palette.surface, in: .rect(cornerRadius: 10, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(DS.Palette.border, lineWidth: DS.hairline))
+            }
+            .padding(DS.Space.group)
+            .frame(width: 420)
+            .background(DS.Palette.ground, in: .rect(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(DS.Palette.border, lineWidth: DS.hairline))
+            .shadow(color: .black.opacity(0.5), radius: 40, y: 20)
+        }
+        .onExitCommand { model.showDesk() }
+    }
+
+    private func row(_ title: String, _ value: String) -> some View {
+        HStack {
+            Text(title).font(DS.Typography.title).foregroundStyle(DS.Palette.textMuted)
+            Spacer()
+            Text(value).font(DS.Typography.title).foregroundStyle(DS.Palette.text).monospacedDigit()
+        }
+        .padding(.horizontal, DS.Space.inset)
+        .padding(.vertical, DS.Space.item)
+        .overlay(alignment: .bottom) { Rectangle().fill(DS.Palette.border).frame(height: DS.hairline) }
     }
 }

@@ -31,7 +31,7 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
     /// Today's sale count (a lower bound when `salesHaveMore`), for the band stack.
     public var salesCount: Int
     public var salesHaveMore: Bool
-    /// The newest three sales, newest first.
+    /// The newest sales (up to eight), newest first.
     public var latestSales: [Sale]
     /// Why sales can't be shown, if they can't.
     public var salesError: String?
@@ -57,7 +57,7 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
         mrrIsIncomplete = summary.mrrIsIncomplete
         salesCount = sales.count
         self.salesHaveMore = salesHaveMore
-        latestSales = Array(sales.prefix(3))
+        latestSales = Array(sales.prefix(8))
         self.salesError = salesError
         multipleAccounts = summary.rows.count > 1
     }

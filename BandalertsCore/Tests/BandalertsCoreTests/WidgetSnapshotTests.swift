@@ -12,13 +12,13 @@ struct WidgetSnapshotTests {
         return Summary.make([usd, eur], now: now)
     }
 
-    @Test func carriesTheLatestThreeSales() async {
+    @Test func carriesTheLatestSales() async {
         let sale = Sale(id: "ch_1", accountLabel: "Main", amount: 4900, currency: "usd", created: LA.nov26Noon,
                         kind: .new, customerFirstName: "Sarah", place: "Austin, US", plan: "Pro monthly")
         let snap = WidgetSnapshot(summary: await summary(), sales: [sale, sale, sale, sale], salesHaveMore: true, now: LA.nov26Noon)
         #expect(snap.total == 10500 && snap.mrr == 16600)
         #expect(snap.rows.map(\.label) == ["Main", "EU"])
-        #expect(snap.salesCount == 4 && snap.salesHaveMore && snap.latestSales.count == 3)
+        #expect(snap.salesCount == 4 && snap.salesHaveMore && snap.latestSales.count == 4)
         #expect(snap.multipleAccounts)
     }
 
