@@ -8,67 +8,38 @@
 
 /* Begin PBXBuildFile section */
 		080A119618BC14780D0E15A6 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 281D84111D602B1DCB0898A2 /* KeychainStore.swift */; };
+		10DE95957CA7037BD4F61494 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47B77ABFA89C4F3B5AEC0865 /* WidgetViews.swift */; };
 		1638A9B4954ACBA02E8706D2 /* PowerObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 946E80985C8123C8FEB8A709 /* PowerObserver.swift */; };
-		526F83668591B23BF64F2912 /* BandalertsCore in Frameworks */ = {isa = PBXBuildFile; productRef = 20EBDBF001BC0E12FC19A365 /* BandalertsCore */; };
-		6BE00E57E9CEA0FFCB4EEAC5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CB18D60F2D10FAC9D2DD9EC6 /* Assets.xcassets */; };
-		70A17464B6626889B205B9DC /* WidgetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC3854A930CAFFA27FD7F79A /* WidgetBridge.swift */; };
 		73626F7CF5692D696A0AFF60 /* RevenueViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23A9B2F90834877BCD114D6C /* RevenueViews.swift */; };
-		88D2BA756CAE0074E91170F2 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5C51F287CAD1638AEED4361F /* SwiftUI.framework */; };
+		7669923AADA3F7EC9E4B58F6 /* Desk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DD74448A01453F3F9640CD1 /* Desk.swift */; };
 		8DC211C9505F2E022F77D39C /* BandalertsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8D1BA02AA444B3EA5B38A1F /* BandalertsApp.swift */; };
 		8F87B5F6E46E78E36A5AE2F9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6340A87A60A3E474DA216D02 /* Assets.xcassets */; };
-		91C97B5B020A0EEBDA07BF3F /* BandAlertsWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7725A22FFF8720EC0BC1F1F7 /* BandAlertsWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		ADA2659D3843373AEA889A6B /* PanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E5EE7D613366327D0DBE177 /* PanelController.swift */; };
-		B5119C40E6B3B153C1F2E142 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E55C0C2BA37365E07D3718FA /* WidgetKit.framework */; };
+		A2D56311024BC93E2EA57E22 /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0880452B0DDDAF99ACB4D0C6 /* Preferences.swift */; };
+		B36AE3092472ED4EB50125BB /* SaleBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E2EAD656483B53E78497693 /* SaleBanner.swift */; };
 		B5A0691A2D29C77159735DE6 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08CFE3F735A93F84F491EBAA /* AppModel.swift */; };
-		D20B6581DA9334DF7DDAAE51 /* BandAlertsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = C241FD787A28B14CDB80DEE3 /* BandAlertsWidget.swift */; };
+		E395F8C81FC8C474B964C0E3 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76089B8D47B3823A7042A957 /* DesignSystem.swift */; };
 		E5863F1C0E410B30A451099A /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 961133524134C47F2CA8BB74 /* SettingsView.swift */; };
 		F949B4B89B5E13E77E9754A2 /* BandalertsCore in Frameworks */ = {isa = PBXBuildFile; productRef = EE14FE27F2E80A35C8E5138B /* BandalertsCore */; };
+		FABC517EB65EF3F08DEF7FA7 /* DesignSystemSpecimen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15178688C0203B50DE3476E8 /* DesignSystemSpecimen.swift */; };
 /* End PBXBuildFile section */
 
-/* Begin PBXContainerItemProxy section */
-		571D34A8F759DE6A01153375 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 3F278CE4175BBF7A3482DCE5 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 30B3ADDE2CCE769693B717DE;
-			remoteInfo = BandAlertsWidget;
-		};
-/* End PBXContainerItemProxy section */
-
-/* Begin PBXCopyFilesBuildPhase section */
-		B26697AFE2284A38E7939E28 /* Embed Foundation Extensions */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 13;
-			files = (
-				91C97B5B020A0EEBDA07BF3F /* BandAlertsWidget.appex in Embed Foundation Extensions */,
-			);
-			name = "Embed Foundation Extensions";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXCopyFilesBuildPhase section */
-
 /* Begin PBXFileReference section */
+		0880452B0DDDAF99ACB4D0C6 /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
 		08CFE3F735A93F84F491EBAA /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
-		1375317CF9A36EA50DAD4B3E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		0E2EAD656483B53E78497693 /* SaleBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaleBanner.swift; sourceTree = "<group>"; };
+		15178688C0203B50DE3476E8 /* DesignSystemSpecimen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemSpecimen.swift; sourceTree = "<group>"; };
 		23A9B2F90834877BCD114D6C /* RevenueViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RevenueViews.swift; sourceTree = "<group>"; };
 		281D84111D602B1DCB0898A2 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
-		5C51F287CAD1638AEED4361F /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		47B77ABFA89C4F3B5AEC0865 /* WidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetViews.swift; sourceTree = "<group>"; };
 		6340A87A60A3E474DA216D02 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		6E5EE7D613366327D0DBE177 /* PanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelController.swift; sourceTree = "<group>"; };
-		7725A22FFF8720EC0BC1F1F7 /* BandAlertsWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BandAlertsWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		76089B8D47B3823A7042A957 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+		7DD74448A01453F3F9640CD1 /* Desk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Desk.swift; sourceTree = "<group>"; };
 		8341B5E39427BAE4528DE62F /* BandAlerts.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BandAlerts.entitlements; sourceTree = "<group>"; };
 		946E80985C8123C8FEB8A709 /* PowerObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PowerObserver.swift; sourceTree = "<group>"; };
 		961133524134C47F2CA8BB74 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		A8D1BA02AA444B3EA5B38A1F /* BandalertsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BandalertsApp.swift; sourceTree = "<group>"; };
-		AC3854A930CAFFA27FD7F79A /* WidgetBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetBridge.swift; sourceTree = "<group>"; };
-		C241FD787A28B14CDB80DEE3 /* BandAlertsWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BandAlertsWidget.swift; sourceTree = "<group>"; };
-		CB18D60F2D10FAC9D2DD9EC6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D7C6FC7594A8DE9127E14992 /* bandalerts.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = bandalerts.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		E55C0C2BA37365E07D3718FA /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		E8B15B9C68AF74E7FD4913FF /* BandalertsCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = BandalertsCore; path = BandalertsCore; sourceTree = SOURCE_ROOT; };
-		ED06A5BC9897EE244575FAE9 /* BandAlertsWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BandAlertsWidget.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -80,16 +51,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		4DBF08FE61BAC137BD32D623 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				526F83668591B23BF64F2912 /* BandalertsCore in Frameworks */,
-				B5119C40E6B3B153C1F2E142 /* WidgetKit.framework in Frameworks */,
-				88D2BA756CAE0074E91170F2 /* SwiftUI.framework in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -98,8 +59,6 @@
 			children = (
 				F4DAD3B8494BA055EFF3FF24 /* App */,
 				90E0A8A3DAF17622A62F24D0 /* Packages */,
-				BDF110AF06ABAECE6CE3C8C9 /* Widget */,
-				E7DB0A0DDBBE3C93F73D66F3 /* Frameworks */,
 				B6300EE19337E9924B19FDDC /* Products */,
 			);
 			sourceTree = "<group>";
@@ -116,29 +75,8 @@
 			isa = PBXGroup;
 			children = (
 				D7C6FC7594A8DE9127E14992 /* bandalerts.app */,
-				7725A22FFF8720EC0BC1F1F7 /* BandAlertsWidget.appex */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		BDF110AF06ABAECE6CE3C8C9 /* Widget */ = {
-			isa = PBXGroup;
-			children = (
-				CB18D60F2D10FAC9D2DD9EC6 /* Assets.xcassets */,
-				ED06A5BC9897EE244575FAE9 /* BandAlertsWidget.entitlements */,
-				C241FD787A28B14CDB80DEE3 /* BandAlertsWidget.swift */,
-				1375317CF9A36EA50DAD4B3E /* Info.plist */,
-			);
-			path = Widget;
-			sourceTree = "<group>";
-		};
-		E7DB0A0DDBBE3C93F73D66F3 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				5C51F287CAD1638AEED4361F /* SwiftUI.framework */,
-				E55C0C2BA37365E07D3718FA /* WidgetKit.framework */,
-			);
-			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		F4DAD3B8494BA055EFF3FF24 /* App */ = {
@@ -148,12 +86,16 @@
 				6340A87A60A3E474DA216D02 /* Assets.xcassets */,
 				8341B5E39427BAE4528DE62F /* BandAlerts.entitlements */,
 				A8D1BA02AA444B3EA5B38A1F /* BandalertsApp.swift */,
+				76089B8D47B3823A7042A957 /* DesignSystem.swift */,
+				15178688C0203B50DE3476E8 /* DesignSystemSpecimen.swift */,
+				7DD74448A01453F3F9640CD1 /* Desk.swift */,
 				281D84111D602B1DCB0898A2 /* KeychainStore.swift */,
-				6E5EE7D613366327D0DBE177 /* PanelController.swift */,
 				946E80985C8123C8FEB8A709 /* PowerObserver.swift */,
+				0880452B0DDDAF99ACB4D0C6 /* Preferences.swift */,
 				23A9B2F90834877BCD114D6C /* RevenueViews.swift */,
+				0E2EAD656483B53E78497693 /* SaleBanner.swift */,
 				961133524134C47F2CA8BB74 /* SettingsView.swift */,
-				AC3854A930CAFFA27FD7F79A /* WidgetBridge.swift */,
+				47B77ABFA89C4F3B5AEC0865 /* WidgetViews.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -161,26 +103,6 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		30B3ADDE2CCE769693B717DE /* BandAlertsWidget */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 254EB02C1B34EA15C91CAF49 /* Build configuration list for PBXNativeTarget "BandAlertsWidget" */;
-			buildPhases = (
-				9DA261511B3130C817EEDF4E /* Sources */,
-				FB64C51B88DA52A58F6A6249 /* Resources */,
-				4DBF08FE61BAC137BD32D623 /* Frameworks */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = BandAlertsWidget;
-			packageProductDependencies = (
-				20EBDBF001BC0E12FC19A365 /* BandalertsCore */,
-			);
-			productName = BandAlertsWidget;
-			productReference = 7725A22FFF8720EC0BC1F1F7 /* BandAlertsWidget.appex */;
-			productType = "com.apple.product-type.app-extension";
-		};
 		BAEF5154A6E77692309CE1E3 /* bandalerts */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 53945C2EE3E38AA86BEC60E7 /* Build configuration list for PBXNativeTarget "bandalerts" */;
@@ -188,12 +110,10 @@
 				58AA40C950A2932E101DE78D /* Sources */,
 				C5FB8864EB08A29A2B91D153 /* Resources */,
 				17104E614232912FFF5F4A16 /* Frameworks */,
-				B26697AFE2284A38E7939E28 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				3485A12B5917EEA1E6313720 /* PBXTargetDependency */,
 			);
 			name = bandalerts;
 			packageProductDependencies = (
@@ -212,10 +132,6 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
-					30B3ADDE2CCE769693B717DE = {
-						DevelopmentTeam = "";
-						ProvisioningStyle = Manual;
-					};
 					BAEF5154A6E77692309CE1E3 = {
 						DevelopmentTeam = "";
 						ProvisioningStyle = Manual;
@@ -240,7 +156,6 @@
 			projectRoot = "";
 			targets = (
 				BAEF5154A6E77692309CE1E3 /* bandalerts */,
-				30B3ADDE2CCE769693B717DE /* BandAlertsWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -254,14 +169,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		FB64C51B88DA52A58F6A6249 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				6BE00E57E9CEA0FFCB4EEAC5 /* Assets.xcassets in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -271,32 +178,20 @@
 			files = (
 				B5A0691A2D29C77159735DE6 /* AppModel.swift in Sources */,
 				8DC211C9505F2E022F77D39C /* BandalertsApp.swift in Sources */,
+				E395F8C81FC8C474B964C0E3 /* DesignSystem.swift in Sources */,
+				FABC517EB65EF3F08DEF7FA7 /* DesignSystemSpecimen.swift in Sources */,
+				7669923AADA3F7EC9E4B58F6 /* Desk.swift in Sources */,
 				080A119618BC14780D0E15A6 /* KeychainStore.swift in Sources */,
-				ADA2659D3843373AEA889A6B /* PanelController.swift in Sources */,
 				1638A9B4954ACBA02E8706D2 /* PowerObserver.swift in Sources */,
+				A2D56311024BC93E2EA57E22 /* Preferences.swift in Sources */,
 				73626F7CF5692D696A0AFF60 /* RevenueViews.swift in Sources */,
+				B36AE3092472ED4EB50125BB /* SaleBanner.swift in Sources */,
 				E5863F1C0E410B30A451099A /* SettingsView.swift in Sources */,
-				70A17464B6626889B205B9DC /* WidgetBridge.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		9DA261511B3130C817EEDF4E /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				D20B6581DA9334DF7DDAAE51 /* BandAlertsWidget.swift in Sources */,
+				10DE95957CA7037BD4F61494 /* WidgetViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
-
-/* Begin PBXTargetDependency section */
-		3485A12B5917EEA1E6313720 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 30B3ADDE2CCE769693B717DE /* BandAlertsWidget */;
-			targetProxy = 571D34A8F759DE6A01153375 /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		054E753B62652840C4DDFB3F /* Release */ = {
@@ -355,36 +250,11 @@
 			};
 			name = Release;
 		};
-		1B1C4CDED695B8F9E6371A62 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = Widget/BandAlertsWidget.entitlements;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Manual;
-				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
-				ENABLE_HARDENED_RUNTIME = NO;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
-				INFOPLIST_FILE = Widget/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@executable_path/../../../../Frameworks",
-				);
-				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = local.bandalerts.app.widget;
-				PRODUCT_NAME = BandAlertsWidget;
-				SDKROOT = macosx;
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 6.0;
-			};
-			name = Release;
-		};
 		9A704A197A87D902C37BE1A2 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = App/BandAlerts.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
@@ -396,7 +266,7 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Band Alerts";
-				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -474,36 +344,11 @@
 			};
 			name = Debug;
 		};
-		B5463B41619E1DC156147AB8 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = Widget/BandAlertsWidget.entitlements;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Manual;
-				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
-				ENABLE_HARDENED_RUNTIME = NO;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
-				INFOPLIST_FILE = Widget/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@executable_path/../../../../Frameworks",
-				);
-				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = local.bandalerts.app.widget;
-				PRODUCT_NAME = BandAlertsWidget;
-				SDKROOT = macosx;
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 6.0;
-			};
-			name = Debug;
-		};
 		FC7886EA99A5762BE9376083 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = App/BandAlerts.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
@@ -515,7 +360,7 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Band Alerts";
-				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -533,15 +378,6 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		254EB02C1B34EA15C91CAF49 /* Build configuration list for PBXNativeTarget "BandAlertsWidget" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				B5463B41619E1DC156147AB8 /* Debug */,
-				1B1C4CDED695B8F9E6371A62 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Debug;
-		};
 		53945C2EE3E38AA86BEC60E7 /* Build configuration list for PBXNativeTarget "bandalerts" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -570,10 +406,6 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		20EBDBF001BC0E12FC19A365 /* BandalertsCore */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = BandalertsCore;
-		};
 		EE14FE27F2E80A35C8E5138B /* BandalertsCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = BandalertsCore;

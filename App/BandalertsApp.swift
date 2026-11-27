@@ -1,4 +1,5 @@
 import AppKit
+import BandalertsCore
 import SwiftUI
 
 @main
@@ -7,21 +8,104 @@ struct BandalertsApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            MenuContent()
+            MenuContent(openDesk: appDelegate.showDesk)
                 .environment(appDelegate.model)
         } label: {
             MenuBarLabel(model: appDelegate.model)
         }
-        .menuBarExtraStyle(.window)
+        .menuBarExtraStyle(.menu)
+        .commands {
+            CommandGroup(replacing: .appSettings) {
+                Button("Settings…") { appDelegate.model.showSettings() }
+                    .keyboardShortcut(",")
+            }
+            CommandGroup(replacing: .newItem) {}
+            CommandMenu("Desk") {
+                Button("Show Desk") { appDelegate.model.showDesk() }
+                    .keyboardShortcut("0")
+                Button("Refresh Now") { appDelegate.model.refreshNow() }
+                    .keyboardShortcut("r")
+                Divider()
+                Button("Show Sample Sale") { appDelegate.showSampleSale() }
+            }
+        }
     }
 }
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
+    private lazy var banner = SaleBannerController(prefs: model.prefs)
+    private let desk = DeskWindowController()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        #if DEBUG
+        if let i = CommandLine.arguments.firstIndex(of: "--render-widgets"), i + 1 < CommandLine.arguments.count {
+            renderWidgets(to: URL(fileURLWithPath: CommandLine.arguments[i + 1]))
+            NSApp.terminate(nil)
+            return
+        }
+        #endif
+        model.onNewSales = { [weak self] sales in
+            guard let self else { return }
+            banner.show(sales, multipleAccounts: model.accounts.count > 1)
+        }
+        model.showSampleSale = { [weak self] in self?.showSampleSale() }
+        model.revealWindow = { [weak self] in self?.showDesk() }
         model.start()
-        if model.accounts.isEmpty { model.showSettings() }   // first run: straight to adding a key
+        showDesk()
     }
+
+    /// Closing the desk keeps Band Alerts running: the menu bar total and sale cards carry on.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
+    /// Clicking the Dock icon brings the desk back.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag { showDesk() }
+        return true
+    }
+
+    /// Brings the Band Alerts window forward (whatever screen it's on).
+    func showDesk() {
+        desk.show(model: model, layout: model.layout, prefs: model.prefs)
+    }
+
+    /// Lets you see and hear the sale card without waiting for a real sale. Clearly marked as a sample.
+    func showSampleSale() {
+        let sample = Sale(id: "sample-\(UUID().uuidString)", accountLabel: model.accounts.first?.label ?? "Band Alerts",
+                          amount: 4900, currency: "usd", created: .now, kind: .new,
+                          customerFirstName: "Sample", place: "Austin, US", plan: "Pro monthly")
+        banner.show([sample], multipleAccounts: false)
+    }
+
+    #if DEBUG
+    /// Development only: draws the desk and the sale card with sample data to PNGs so the design can be checked.
+    private func renderWidgets(to dir: URL) {
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        func save<V: View>(_ view: V, _ name: String) {
+            let r = ImageRenderer(content: view)
+            r.scale = 2
+            guard let cg = r.cgImage else { return }
+            let rep = NSBitmapImageRep(cgImage: cg)
+            try? rep.representation(using: .png, properties: [:])?.write(to: dir.appendingPathComponent(name + ".png"))
+        }
+        let layout = DeskLayout(preview: DeskLayout.defaultLayout)
+        model.loadRenderSample(salesCount: 5)
+        save(DeskView(layout: layout, prefs: model.prefs).environment(model).frame(width: 1000, height: 640), "desk")
+        let empty = AppModel()
+        save(DeskView(layout: layout, prefs: model.prefs).environment(empty).frame(width: 1000, height: 640), "desk-empty")
+        save(SaleBannerView(content: .sale(model.sales[0], showAccount: true)) {}.frame(width: 440, height: 128)
+            .background(Color(white: 0.2)), "banner")
+        save(MenuBarLabel(model: model).padding(6), "menubar")
+        save(DesignSystemSpecimen(sample: model.sales[0]), "specimen")
+        model.screen = .settings(.desk)
+        save(DeskView(layout: layout, prefs: model.prefs).environment(model).frame(width: 1180, height: 760), "settings")
+        model.screen = .desk
+        for (name, view) in [("settings-desk", AnyView(DeskSettingsView())), ("settings-sales", AnyView(SalesSettingsView())),
+                             ("settings-accounts", AnyView(AccountsSettingsView()))] {
+            save(view.environment(model).frame(width: 600).padding(DS.Space.group).background(DS.Palette.ground)
+                .environment(\.colorScheme, .dark), name)
+        }
+    }
+    #endif
 }

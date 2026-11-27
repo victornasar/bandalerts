@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import BandalertsCore
 import Observation
 
@@ -13,21 +14,36 @@ struct Account: Codable, Identifiable, Equatable {
 @MainActor @Observable
 final class AppModel {
     static let pollInterval: Duration = .seconds(30)
-    /// Ask the widget to reload at least this often even if nothing changed, so its "as of" time stays honest.
-    static let widgetHeartbeat: TimeInterval = 15 * 60
 
     private(set) var accounts: [Account] = []
     private(set) var readings: [UUID: AccountReading] = [:]
     private(set) var now = Date()
     private(set) var isRefreshing = false
     private(set) var isPaused = false
-    private(set) var panelVisible = false
+    /// Today's sales across all accounts, newest first.
+    private(set) var sales: [Sale] = []
+    /// Some account had more sales today than one Stripe page, so the count is a lower bound.
+    private(set) var salesHaveMore = false
+    /// Why sales can't be shown for some account (usually a missing key permission).
+    private(set) var salesError: String?
 
-    @ObservationIgnored let panel = PanelController()
-    @ObservationIgnored private let settingsWindow = SettingsWindowController()
+    /// Called with each refresh's new sales, oldest first. Never called for sales that
+    /// happened before the app started watching.
+    @ObservationIgnored var onNewSales: (([Sale]) -> Void)?
+
+    @ObservationIgnored let prefs = Preferences()
+    @ObservationIgnored let layout = DeskLayout()
+    /// Which screen the Band Alerts window shows. Everything lives in that one window.
+    var screen: AppScreen = .desk
+    /// Set by the app delegate: brings the Band Alerts window forward.
+    @ObservationIgnored var revealWindow: () -> Void = {}
+    /// Set by the app delegate: shows a sample sale card.
+    @ObservationIgnored var showSampleSale: () -> Void = {}
     @ObservationIgnored private let keychain = KeychainStore()
     @ObservationIgnored private let accountStore = AccountStore()
-    @ObservationIgnored private let widgetBridge = WidgetBridge()
+    @ObservationIgnored private var salesTracker = SalesTracker()
+    @ObservationIgnored private var salesPages: [UUID: (start: Date, page: SalesPage)] = [:]
+    @ObservationIgnored private var salesErrors: [UUID: String] = [:]
     @ObservationIgnored private var keyCache: [UUID: String] = [:]
     @ObservationIgnored private var poll: PollLoop?
     @ObservationIgnored private var power: PowerObserver?
@@ -35,6 +51,35 @@ final class AppModel {
     init() {
         accounts = accountStore.load()
         for a in accounts { readings[a.id] = AccountReading(id: a.id, label: a.label) }
+    }
+
+    #if DEBUG
+    /// Sample state for rendering the widgets in development (`--render-widgets <dir>`). Never in release builds.
+    func loadRenderSample(salesCount: Int) {
+        let window = DayWindow.containing(.now)
+        let names = ["Main product": 81240 as Int64, "Side project": 9600]
+        accounts = names.keys.sorted().map { Account(id: UUID(), label: $0, isTestMode: true) }
+        for a in accounts {
+            var r = AccountReading(id: a.id, label: a.label)
+            r.net.recordSuccess(NetSnapshot(byCurrency: ["usd": names[a.label]!], settlementCurrencies: ["usd"], window: window, fetchedAt: .now))
+            readings[a.id] = r
+        }
+        let people = [("Sarah", "Austin, US", "Pro monthly", Int64(4900), Sale.Kind.new),
+                      ("Marc", "Lyon, FR", "Starter yearly", 1900, .renewal),
+                      ("Priya", "London, GB", "Team annual", 49000, .new)]
+        sales = (0..<salesCount).map { i in
+            let p = people[i % people.count]
+            return Sale(id: "s\(i)", accountLabel: i % 2 == 0 ? "Main product" : "Side project", amount: p.3, currency: "usd",
+                        created: Date.now.addingTimeInterval(Double(-i * 600)), kind: p.4,
+                        customerFirstName: p.0, place: p.1, plan: p.2)
+        }
+        now = .now
+    }
+    #endif
+
+    /// What the desk widgets draw.
+    var widgetSnapshot: WidgetSnapshot {
+        WidgetSnapshot(summary: summary, sales: sales, salesHaveMore: salesHaveMore, salesError: salesError, now: now)
     }
 
     var summary: Summary {
@@ -46,23 +91,20 @@ final class AppModel {
     }
 
     func start() {
-        panel.attach(model: self)
-        panelVisible = panel.isVisible
         power = PowerObserver { [weak self] paused in self?.setPaused(paused) }
         let poll = PollLoop(interval: Self.pollInterval) { [weak self] in await self?.refreshAll() }
         self.poll = poll
         poll.start()
     }
 
-    func showSettings() {
-        settingsWindow.show(model: self)
+    func showSettings(_ tab: SettingsTab = .accounts) {
+        withAnimation(DS.Motion.standard) { screen = .settings(tab) }
+        revealWindow()
     }
 
-    // MARK: Panel
-
-    func togglePanel() {
-        panel.toggleVisible()
-        panelVisible = panel.isVisible
+    func showDesk() {
+        withAnimation(DS.Motion.standard) { screen = .desk }
+        revealWindow()
     }
 
     // MARK: Polling (see PollLoop: kicks never cancel an in-flight refresh)
@@ -89,6 +131,13 @@ final class AppModel {
             jobs.append((reading, client(for: account.id)))
         }
 
+        let dayStart = DayWindow.containing(tickTime).start
+        let salesJobs = accounts.map { a in
+            (id: a.id, label: a.label, client: jobs.first { $0.0.id == a.id }?.1,
+             known: salesPages[a.id]?.page.productNames ?? [:])
+        }
+        async let salesResults = Self.fetchSales(salesJobs, since: dayStart)
+
         let results = await withTaskGroup(of: AccountReading.self) { group in
             for (reading, client) in jobs {
                 group.addTask {
@@ -112,12 +161,62 @@ final class AppModel {
             r.label = account.label
             readings[r.id] = r
         }
+
+        var fresh: [Sale] = []
+        for (id, result) in await salesResults {
+            guard let account = accounts.first(where: { $0.id == id }) else { continue }
+            switch result {
+            case .success(var page):
+                for i in page.sales.indices { page.sales[i].accountLabel = account.label }
+                salesPages[id] = (dayStart, page)
+                salesErrors[id] = nil
+                fresh += salesTracker.newSales(page.sales, account: id)
+            case .failure(let error) where AccountFetcher.isCancellation(error):
+                break
+            case .failure(let error):
+                salesErrors[id] = Self.salesMessage(for: error)
+            }
+        }
         now = Date()
-        publishToWidget()
+        publishSales()
+        if !fresh.isEmpty { onNewSales?(fresh.sorted { $0.created < $1.created }) }
     }
 
-    private func publishToWidget() {
-        widgetBridge.publish(WidgetSnapshot(summary: summary, now: now), heartbeat: Self.widgetHeartbeat)
+    private func publishSales() {
+        let dayStart = DayWindow.containing(now).start
+        let ids = Set(accounts.map(\.id))
+        let today = salesPages.filter { $0.value.start == dayStart && ids.contains($0.key) }
+        sales = today.values.flatMap(\.page.sales).sorted { $0.created > $1.created }
+        salesHaveMore = today.values.contains { $0.page.hasMore }
+        salesError = accounts.lazy.compactMap { self.salesErrors[$0.id] }.first
+    }
+
+    private nonisolated static func fetchSales(
+        _ jobs: [(id: UUID, label: String, client: StripeClient?, known: [String: String])], since: Date
+    ) async -> [(UUID, Result<SalesPage, Error>)] {
+        await withTaskGroup(of: (UUID, Result<SalesPage, Error>).self) { group in
+            for job in jobs {
+                group.addTask {
+                    guard let client = job.client else { return (job.id, .failure(CancellationError())) }
+                    do {
+                        return (job.id, .success(try await SalesFetcher.fetch(
+                            client: client, accountLabel: job.label, since: since, knownProducts: job.known)))
+                    } catch {
+                        return (job.id, .failure(error))
+                    }
+                }
+            }
+            var out: [(UUID, Result<SalesPage, Error>)] = []
+            for await r in group { out.append(r) }
+            return out
+        }
+    }
+
+    private static func salesMessage(for error: Error) -> String {
+        if case let StripeError.http(status, _) = error, status == 401 || status == 403 {
+            return "Your Stripe key can't read sales yet. In Stripe, edit the key and set Charges, Customers, Invoices and Products to Read."
+        }
+        return "Couldn't load sales: \(error.localizedDescription)"
     }
 
     private func client(for id: UUID) -> StripeClient? {
@@ -132,7 +231,7 @@ final class AppModel {
         var errorDescription: String? {
             switch self {
             case .emptyLabel: "Give the account a name."
-            case .notRestricted: "Use a restricted key (starts with rk_live_ or rk_test_) with read access to Balance, Charges and Subscriptions. Full secret keys (sk_) aren't accepted."
+            case .notRestricted: "Use a restricted key (starts with rk_live_ or rk_test_) with read access to Balance, Subscriptions, Charges, Customers, Invoices and Products. Full secret keys (sk_) aren't accepted."
             }
         }
     }
@@ -160,8 +259,12 @@ final class AppModel {
         guard !label.isEmpty, let i = accounts.firstIndex(where: { $0.id == id }) else { return }
         accounts[i].label = label
         readings[id]?.label = label
+        if var entry = salesPages[id] {
+            for i in entry.page.sales.indices { entry.page.sales[i].accountLabel = label }
+            salesPages[id] = entry
+        }
         accountStore.save(accounts)
-        publishToWidget()
+        publishSales()
     }
 
     func removeAccount(_ id: UUID) {
@@ -169,8 +272,10 @@ final class AppModel {
         keyCache[id] = nil
         accounts.removeAll { $0.id == id }
         readings[id] = nil
+        salesPages[id] = nil
+        salesErrors[id] = nil
         accountStore.save(accounts)
-        publishToWidget()
+        publishSales()
     }
 
     func move(from source: IndexSet, to destination: Int) {
@@ -192,6 +297,30 @@ struct AccountStore {
     func save(_ accounts: [Account]) {
         if let data = try? JSONEncoder().encode(accounts) {
             UserDefaults.standard.set(data, forKey: defaultsKey)
+        }
+    }
+}
+
+enum AppScreen: Equatable {
+    case desk
+    case settings(SettingsTab)
+}
+
+enum SettingsTab: String, CaseIterable, Identifiable {
+    case accounts, sales, desk
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .accounts: "Accounts"
+        case .sales: "Sales"
+        case .desk: "Desk"
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .accounts: "person.2.fill"
+        case .sales: "banknote.fill"
+        case .desk: "rectangle.3.group.fill"
         }
     }
 }

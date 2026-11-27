@@ -2,7 +2,7 @@
 
 The codebase is named `bandalerts`; the app is branded **Band Alerts**.
 
-A personal macOS menu bar app that shows today's Stripe net volume across several Stripe accounts, plus approximate MRR, in the menu bar and in a floating panel.
+A personal macOS desktop app that shows today's Stripe net volume across several Stripe accounts, plus approximate MRR and every sale. Its window is a desk: widgets (Today, Latest Sales, Accounts) that you drag anywhere. Each new sale slides down from the top of the screen, even when the window is in the background, and the menu bar shows today's total.
 
 ## Build and run
 
@@ -12,10 +12,11 @@ Requirements: macOS 27, Xcode 27, [XcodeGen](https://github.com/yonaskolb/XcodeG
 cd ~/Documents/bandalerts
 xcodegen generate                      # only after editing project.yml
 xcodebuild -project bandalerts.xcodeproj -scheme bandalerts -configuration Release -derivedDataPath build build
-open "build/Build/Products/Release/Band Alerts.app"
+rm -rf "/Applications/Band Alerts.app" && ditto "build/Build/Products/Release/Band Alerts.app" "/Applications/Band Alerts.app"
+open "/Applications/Band Alerts.app"
 ```
 
-Optionally copy `Band Alerts.app` to `/Applications`. Run the money-logic tests with:
+Run it from `/Applications`. Run the money-logic tests with:
 
 ```bash
 cd BandalertsCore && swift test
@@ -23,10 +24,10 @@ cd BandalertsCore && swift test
 
 ## Setup (about 2 minutes)
 
-1. In Stripe, for each account: **Developers → API keys → Create restricted key**. Set **Balance**, **Charges** and **Subscriptions** to **Read**, and leave everything else at **None**.
-2. Launch Band Alerts. The Settings window opens on first run.
+1. In Stripe, for each account: **Developers → API keys → Create restricted key**. Choose **Custom permissions** and set **Balance**, **Subscriptions**, **Charges**, **Customers**, **Invoices** and **Products** to **Read**. Leave everything else at **None**. The last four are only for sale cards; without them the totals still work and the Sales widget says what's missing.
+2. Launch Band Alerts. The desk opens with an **Add Stripe Key…** button.
 3. Enter a name, paste the `rk_live_…` key, and click **Check & Add**. The key is checked against Stripe and then saved to your Keychain.
-4. The menu bar shows today's total, and the panel shows each account.
+4. The menu bar shows today's total. The desk fills in: drag a widget to move it (it snaps to a 10-point grid and stays inside the window), right-click to remove it, and add it back from the desk's own menu bar (**Widgets**). The desk has a Mac-style menu bar: **Band Alerts** (Settings, Quit), **Widgets** (add, remove, reset layout), **Sales** (refresh, sample sale, sound), **View** (background), with today's sales, total, Settings and a clock on the right. Settings (⌘,, the gear, or **Band Alerts → Settings…**) opens as a dialog over the desk (the desk blurs behind it; Esc, ✕ or a click outside closes it), with a searchable sidebar of three sections: **Accounts** (keys), **Sales** (sound, sample sale card) and **Desk** (background: Band Alerts dark or your Mac's wallpaper; reset layout). Closing the window keeps Band Alerts running; click its Dock icon or the menu bar icon to bring the desk back.
 
 ## What the numbers mean
 
@@ -39,7 +40,9 @@ cd BandalertsCore && swift test
 
 **Refresh.** The app polls every 30 seconds. Polling pauses while the Mac sleeps, the displays sleep, or the screen is locked, and runs a refresh on wake or unlock.
 
-**Errors.** A failed refresh keeps the last good value and shows an orange clock badge (hover for the error). The app never shows 0 in place of an error:
+**Sales.** Each refresh also reads today's charges (one page of 100, newest first). A charge Band Alerts hasn't seen before slides down as a card for five seconds, with a soft sound unless **Sale Sound** is off. Sales from before the app started never get a card. A renewal is marked "Renewal"; first payments and one-off purchases aren't. More than three at once collapse into one card.
+
+**Errors.** A failed refresh keeps the last good value and says so in words (the menu adds "cached"; the Today widget says "Couldn't refresh"). The app never shows 0 in place of an error:
 
 - An account that has never loaded shows `—`.
 - After midnight, yesterday's value is not shown as today's.
@@ -51,7 +54,8 @@ cd BandalertsCore && swift test
 |---|---|
 | Stripe keys | Login Keychain only, service `local.bandalerts.stripe-restricted-key`, one item per account |
 | Account names and order | UserDefaults (`local.bandalerts.app`, key `accounts.v1`). No keys |
-| Panel position, size, mode, visibility | UserDefaults |
+| Sale sound, desk background, widget layout | UserDefaults |
+| Sales (names, cities) | Memory only; never written to disk |
 
 ## Signing
 
@@ -62,7 +66,7 @@ To stop these prompts, sign in to Xcode with a free Apple ID ("Personal Team") a
 ## Layout
 
 ```
-App/                 SwiftUI menu bar app, NSPanel, settings, Keychain, sleep/lock handling
+App/                 SwiftUI desk window and widgets, sale card, menu bar, settings, Keychain, sleep/lock handling
 BandalertsCore/      Swift package: LA day window, net volume, MRR, Stripe client, totals/staleness
   Tests/.../Fixtures Hand-written Stripe-shaped JSON (no live data)
 project.yml          XcodeGen spec (bandalerts.xcodeproj is generated from it)

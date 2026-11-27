@@ -65,6 +65,23 @@ public struct StripeClient: Sendable, CustomStringConvertible, CustomDebugString
         try await listAll("/v1/subscriptions", query: [URLQueryItem(name: "status", value: "active")])
     }
 
+    /// The most recent charges since `since` (one page, newest first), with the customer and
+    /// invoice expanded so a sale card can show who bought what. Needs read access to Charges,
+    /// Customers and Invoices.
+    public func recentCharges(since: Date) async throws -> StripeList<Charge> {
+        try await get("/v1/charges", query: [
+            URLQueryItem(name: "created[gte]", value: String(Int(since.timeIntervalSince1970))),
+            URLQueryItem(name: "limit", value: String(Self.pageSize)),
+            URLQueryItem(name: "expand[]", value: "data.customer"),
+            URLQueryItem(name: "expand[]", value: "data.invoice"),
+        ])
+    }
+
+    /// Needs read access to Products.
+    public func product(id: String) async throws -> Product {
+        try await get("/v1/products/\(id)", query: [])
+    }
+
     public func balance() async throws -> Balance {
         try await get("/v1/balance", query: [])
     }

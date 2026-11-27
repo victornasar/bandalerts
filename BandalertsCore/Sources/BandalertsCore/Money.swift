@@ -29,6 +29,18 @@ public enum Money {
         f.maximumFractionDigits = digits
         return f.string(from: NSDecimalNumber(decimal: majorUnits(minor, currency: currency))) ?? "\(currency.uppercased()) \(minor)"
     }
+
+    /// For glanceable surfaces: "$49" for a whole amount, "$49.50" otherwise.
+    public static func formatShort(_ minor: Int64, currency: String, locale: Locale = .current) -> String {
+        let unit = Int64(truncating: pow(Decimal(10), exponent(for: currency)) as NSDecimalNumber)
+        guard unit > 1, minor % unit == 0 else { return format(minor, currency: currency, locale: locale) }
+        let f = NumberFormatter()
+        f.numberStyle = .currency
+        f.locale = locale
+        f.currencyCode = currency.uppercased()
+        f.maximumFractionDigits = 0
+        return f.string(from: NSNumber(value: minor / unit)) ?? format(minor, currency: currency, locale: locale)
+    }
 }
 
 public enum Redact {

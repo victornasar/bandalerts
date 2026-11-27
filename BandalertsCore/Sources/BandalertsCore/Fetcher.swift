@@ -38,7 +38,7 @@ public enum AccountFetcher {
         return updated
     }
 
-    static func isCancellation(_ error: Error) -> Bool {
+    public static func isCancellation(_ error: Error) -> Bool {
         if case StripeError.cancelled = error { return true }
         return error is CancellationError
     }

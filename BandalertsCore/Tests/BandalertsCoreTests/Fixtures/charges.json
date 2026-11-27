@@ -1,0 +1,66 @@
+{
+  "object": "list",
+  "has_more": false,
+  "data": [
+    {
+      "id": "ch_new",
+      "amount": 4900,
+      "currency": "usd",
+      "created": 1795740000,
+      "status": "succeeded",
+      "paid": true,
+      "description": "Subscription creation",
+      "billing_details": { "name": "Sarah Lee", "address": { "city": "Austin", "country": "US" } },
+      "payment_method_details": { "card": { "country": "US" } },
+      "customer": { "id": "cus_1", "name": "Sarah Lee", "address": null },
+      "invoice": {
+        "id": "in_1",
+        "billing_reason": "subscription_create",
+        "lines": { "data": [ { "price": { "product": "prod_pro", "nickname": null, "recurring": { "interval": "month", "interval_count": 1, "usage_type": "licensed" } } } ] }
+      }
+    },
+    {
+      "id": "ch_renewal",
+      "amount": 1900,
+      "currency": "eur",
+      "created": 1795739000,
+      "status": "succeeded",
+      "paid": true,
+      "description": "Subscription update",
+      "billing_details": { "name": null, "address": { "city": null, "country": null } },
+      "payment_method_details": { "card": { "country": "FR" } },
+      "customer": { "id": "cus_2", "name": "Marc Dubois", "address": { "city": "Lyon", "country": "FR" } },
+      "invoice": {
+        "id": "in_2",
+        "billing_reason": "subscription_cycle",
+        "lines": { "data": [ { "price": { "product": "prod_unknown", "nickname": "Starter", "recurring": { "interval": "year", "interval_count": 1, "usage_type": "licensed" } } } ] }
+      }
+    },
+    {
+      "id": "ch_oneoff",
+      "amount": 12900,
+      "currency": "usd",
+      "created": 1795738000,
+      "status": "succeeded",
+      "paid": true,
+      "description": null,
+      "billing_details": { "name": null, "address": null },
+      "payment_method_details": { "card": { "country": "DE" } },
+      "customer": "cus_3",
+      "invoice": null
+    },
+    {
+      "id": "ch_failed",
+      "amount": 4900,
+      "currency": "usd",
+      "created": 1795737000,
+      "status": "failed",
+      "paid": false,
+      "description": null,
+      "billing_details": { "name": "Nope", "address": null },
+      "payment_method_details": null,
+      "customer": null,
+      "invoice": null
+    }
+  ]
+}

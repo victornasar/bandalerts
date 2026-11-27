@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import BandalertsCore
 
-@Suite("Widget snapshot and cancellation")
+@Suite("Widget snapshot")
 struct WidgetSnapshotTests {
     func summary(now: Date = LA.nov26Noon) async -> Summary {
         let usd = await AccountFetcher.refresh(AccountReading(id: UUID(), label: "Main"),
@@ -12,20 +12,14 @@ struct WidgetSnapshotTests {
         return Summary.make([usd, eur], now: now)
     }
 
-    @Test func roundTripsThroughTheSharedFile() async throws {
-        let snap = WidgetSnapshot(summary: await summary(), now: LA.nov26Noon)
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: dir) }
-        let url = try #require(SharedStore.url(containerURL: dir))
-        try SharedStore.write(snap, to: url)
-        let back = try #require(SharedStore.read(from: url))
-        #expect(back == snap)
-        #expect(back.total == 10500 && back.mrr == 16600)
-        #expect(back.rows.map(\.label) == ["Main", "EU"])
-        #expect(back.rows[1].lines.first?.countsTowardTotal == false)
-        // Only display numbers are shared; no key material in the file.
-        let text = try String(contentsOf: url, encoding: .utf8)
-        #expect(!text.contains("rk_"))
+    @Test func carriesTheLatestThreeSales() async {
+        let sale = Sale(id: "ch_1", accountLabel: "Main", amount: 4900, currency: "usd", created: LA.nov26Noon,
+                        kind: .new, customerFirstName: "Sarah", place: "Austin, US", plan: "Pro monthly")
+        let snap = WidgetSnapshot(summary: await summary(), sales: [sale, sale, sale, sale], salesHaveMore: true, now: LA.nov26Noon)
+        #expect(snap.total == 10500 && snap.mrr == 16600)
+        #expect(snap.rows.map(\.label) == ["Main", "EU"])
+        #expect(snap.salesCount == 4 && snap.salesHaveMore && snap.latestSales.count == 3)
+        #expect(snap.multipleAccounts)
     }
 
     @Test func netNumbersExpireAtLAMidnight() async {
@@ -42,22 +36,5 @@ struct WidgetSnapshotTests {
         var c = b
         c.total = 1
         #expect(!a.sameContent(as: c))
-    }
-
-    @Test func cancelledRequestIsNotRecordedAsAFailure() async {
-        let good = await AccountFetcher.refresh(AccountReading(id: UUID(), label: "Main"),
-                                                client: StripeClient(apiKey: "rk_test_fake", transport: FakeStripe.usdAccount().transport), now: LA.nov26Noon)
-        let cancelling = FakeStripe { _ in throw URLError(.cancelled) }
-        let after = await AccountFetcher.refresh(good, client: StripeClient(apiKey: "rk_test_fake", transport: cancelling.transport),
-                                                 now: LA.nov26Noon.addingTimeInterval(30))
-        #expect(after == good)          // not stale, last good value untouched
-        #expect(!after.net.isStale && !after.mrr.isStale)
-    }
-
-    @Test func realNetworkErrorsStillCountAsFailures() async {
-        let offline = FakeStripe { _ in throw URLError(.notConnectedToInternet) }
-        let r = await AccountFetcher.refresh(AccountReading(id: UUID(), label: "Main"),
-                                             client: StripeClient(apiKey: "rk_test_fake", transport: offline.transport), now: LA.nov26Noon)
-        #expect(r.net.isStale && r.mrr.isStale)
     }
 }

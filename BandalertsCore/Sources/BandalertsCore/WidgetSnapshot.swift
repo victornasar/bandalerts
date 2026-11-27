@@ -1,7 +1,7 @@
 import Foundation
 
-/// What the menu bar app hands to the desktop widget: display numbers only, never keys.
-/// Written to the shared App Group container after every refresh.
+/// Everything a desk widget shows, in one value: display numbers and the latest few sales.
+/// Built from the model on every redraw; never written to disk.
 public struct WidgetSnapshot: Codable, Sendable, Equatable {
     public struct Line: Codable, Sendable, Equatable {
         public var currency: String
@@ -28,8 +28,17 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
     public var mrr: Int64?
     public var mrrIsStale: Bool
     public var mrrIsIncomplete: Bool
+    /// Today's sale count (a lower bound when `salesHaveMore`), for the band stack.
+    public var salesCount: Int
+    public var salesHaveMore: Bool
+    /// The newest three sales, newest first.
+    public var latestSales: [Sale]
+    /// Why sales can't be shown, if they can't.
+    public var salesError: String?
+    public var multipleAccounts: Bool
 
-    public init(summary: Summary, now: Date, timeZone: TimeZone = DayWindow.losAngeles) {
+    public init(summary: Summary, sales: [Sale] = [], salesHaveMore: Bool = false, salesError: String? = nil,
+                now: Date, timeZone: TimeZone = DayWindow.losAngeles) {
         let day = DayWindow.containing(now, in: timeZone)
         dayStart = day.start
         dayEnd = day.end
@@ -46,6 +55,11 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
         mrr = summary.mrr
         mrrIsStale = summary.mrrIsStale
         mrrIsIncomplete = summary.mrrIsIncomplete
+        salesCount = sales.count
+        self.salesHaveMore = salesHaveMore
+        latestSales = Array(sales.prefix(3))
+        self.salesError = salesError
+        multipleAccounts = summary.rows.count > 1
     }
 
     /// Net numbers are only "today's" while `date` is still inside the LA day they were fetched for.
@@ -61,29 +75,5 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
         a.generatedAt = .distantPast
         b.generatedAt = .distantPast
         return a == b
-    }
-}
-
-public enum SharedStore {
-    /// Team-prefixed App Group shared by the app and the widget extension.
-    public static let appGroup = "XHTGG94645.bandalerts"
-    static let fileName = "widget-snapshot.json"
-
-    public static func url(containerURL: URL? = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)) -> URL? {
-        containerURL?.appendingPathComponent(fileName)
-    }
-
-    public static func write(_ snapshot: WidgetSnapshot, to url: URL) throws {
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .secondsSince1970
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try encoder.encode(snapshot).write(to: url, options: .atomic)
-    }
-
-    public static func read(from url: URL) -> WidgetSnapshot? {
-        guard let data = try? Data(contentsOf: url) else { return nil }
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .secondsSince1970
-        return try? decoder.decode(WidgetSnapshot.self, from: data)
     }
 }
