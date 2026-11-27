@@ -81,11 +81,15 @@ public struct DaySummary: Sendable, Equatable {
     /// The country most of today's sales came from, as Stripe gives it ("US").
     public var topCountry: String?
     public var mrrGoal: Goals.Progress?
+    /// See `Summary.lastWeekByNow`.
+    public var lastWeekByNow: Int64?
+    public var lastWeekCutoff: Date?
 
     public init(total: Int64?, currency: String, salesCount: Int, salesHaveMore: Bool, bestAccount: String?,
-                topCountry: String?, mrrGoal: Goals.Progress?) {
+                topCountry: String?, mrrGoal: Goals.Progress?, lastWeekByNow: Int64? = nil, lastWeekCutoff: Date? = nil) {
         self.total = total; self.currency = currency; self.salesCount = salesCount; self.salesHaveMore = salesHaveMore
         self.bestAccount = bestAccount; self.topCountry = topCountry; self.mrrGoal = mrrGoal
+        self.lastWeekByNow = lastWeekByNow; self.lastWeekCutoff = lastWeekCutoff
     }
 
     public static func make(summary: Summary, sales: [Sale], salesHaveMore: Bool, mrrGoal: Goals.Progress?) -> DaySummary {
@@ -97,6 +101,7 @@ public struct DaySummary: Sendable, Equatable {
         let top = countries.max { a, b in a.value.count == b.value.count ? a.key > b.key : a.value.count < b.value.count }
         return DaySummary(total: summary.total, currency: summary.totalCurrency, salesCount: sales.count,
                           salesHaveMore: salesHaveMore, bestAccount: summary.rows.count > 1 ? best?.0 : nil,
-                          topCountry: top?.key, mrrGoal: mrrGoal)
+                          topCountry: top?.key, mrrGoal: mrrGoal,
+                          lastWeekByNow: summary.lastWeekByNow, lastWeekCutoff: summary.lastWeekCutoff)
     }
 }

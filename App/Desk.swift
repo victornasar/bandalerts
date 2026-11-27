@@ -204,7 +204,7 @@ struct DeskView: View {
                 } else {
                     let snap = model.widgetSnapshot
                     ForEach(layout.placed) { item in
-                        DeskWidgetView(item: item, snapshot: snap, date: model.now, canvas: geo.size, layout: layout)
+                        DeskWidgetView(item: item, snapshot: snap, date: model.wallClock, canvas: geo.size, layout: layout)
                     }
                     if layout.placed.isEmpty {
                         Text("Add a widget from Widgets in the menu bar.")
@@ -343,7 +343,7 @@ struct DeskMenuBar: View {
                 }
                 if model.isPaused {
                     Text("Paused").foregroundStyle(DS.Palette.textMuted)
-                } else if s.totalIsStale || s.totalIsIncomplete {
+                } else if model.totalIsStale || s.totalIsIncomplete {
                     Label("Couldn't refresh", systemImage: "exclamationmark.triangle.fill").foregroundStyle(DS.Palette.warning)
                 }
                 if !model.sales.isEmpty {
@@ -514,6 +514,9 @@ struct SummaryDialog: View {
                     row("Sales", d.salesCount == 0 ? "None yet" : "\(d.salesCount)\(d.salesHaveMore ? "+" : "")")
                     if let best = d.bestAccount { row("Best account", best) }
                     row("Top country", d.topCountry ?? "—")
+                    if let lastWeek = d.lastWeekByNow, let cutoff = d.lastWeekCutoff, !model.totalIsStale {
+                        row(ComparisonText.title(cutoff), Money.format(lastWeek, currency: d.currency))
+                    }
                     if let g = d.mrrGoal {
                         row("MRR goal", g.isReached ? "Reached" : "\(Money.formatShort(g.remaining, currency: d.currency)) to \(Money.formatShort(g.target, currency: d.currency))")
                     }

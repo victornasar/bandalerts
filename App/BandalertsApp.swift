@@ -60,9 +60,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         model.onSummaryDue = { [weak self] summary in self?.banner.show(.summary(summary)) }
         banner.onOpenSummary = { [weak self] in self?.model.showSummary() }
-        // The evening summary is checked every minute, not only after refreshes (they pause during sleep).
+        // Every minute, not only after refreshes (they pause during sleep, and could stall):
+        // the evening summary, and the clock that marks old data stale.
         summaryTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.model.checkEveningSummary() }
+            Task { @MainActor in self?.model.tick() }
         }
         model.revealWindow = { [weak self] in self?.showDesk() }
         model.start()

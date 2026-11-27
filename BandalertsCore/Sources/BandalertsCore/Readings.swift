@@ -56,12 +56,22 @@ public struct AccountReading: Sendable, Equatable, Identifiable {
     public var label: String
     public var net: Tracked<NetSnapshot>
     public var mrr: Tracked<MRRSnapshot>
+    /// Same weekday last week, for the "by now" comparison.
+    public var baseline: Tracked<BaselineDay>
 
-    public init(id: UUID, label: String, net: Tracked<NetSnapshot> = .init(), mrr: Tracked<MRRSnapshot> = .init()) {
+    public init(id: UUID, label: String, net: Tracked<NetSnapshot> = .init(), mrr: Tracked<MRRSnapshot> = .init(),
+                baseline: Tracked<BaselineDay> = .init()) {
         self.id = id
         self.label = label
         self.net = net
         self.mrr = mrr
+        self.baseline = baseline
+    }
+
+    /// Last week's entries for the day that compares with `now`'s, or nil (never fetched, or for another day).
+    public func baseline(for now: Date, timeZone: TimeZone = DayWindow.losAngeles) -> BaselineDay? {
+        guard let day = baseline.lastGood, day.window == Baseline.window(for: now, in: timeZone) else { return nil }
+        return day
     }
 
     /// Today's value, or nil. A snapshot from an earlier LA day is never passed off as today's.

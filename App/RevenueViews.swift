@@ -10,7 +10,7 @@ struct MenuBarLabel: View {
 
     var body: some View {
         let s = model.summary
-        Image(nsImage: Self.render(warning: s.totalIsStale || s.totalIsIncomplete,
+        Image(nsImage: Self.render(warning: model.totalIsStale || s.totalIsIncomplete,
                                    text: model.accounts.isEmpty ? nil : (s.formattedTotal ?? "—")))
     }
 
@@ -47,7 +47,7 @@ struct MenuContent: View {
         } else {
             let s = model.summary
             Section(header) {
-                Text("Total: \(s.formattedTotal ?? "—")" + (s.totalIsIncomplete ? " (some accounts missing)" : s.totalIsStale ? " (cached)" : ""))
+                Text("Total: \(s.formattedTotal ?? "—")" + (s.totalIsIncomplete ? " (some accounts missing)" : model.totalIsStale ? " (cached)" : ""))
                 Text("MRR ≈ " + (s.formattedMRR ?? "—"))
                 Text(model.sales.isEmpty ? "No sales yet today" : "\(model.sales.count)\(model.salesHaveMore ? "+" : "") \(model.sales.count == 1 ? "sale" : "sales") today")
             }

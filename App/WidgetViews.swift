@@ -83,8 +83,18 @@ struct TodayWidgetView: View {
                             .foregroundStyle(P.textMuted)
                             .lineLimit(1)
                             .padding(.top, 1)
+                        if today, !snap.isTotalStale(at: date, maxAge: AppModel.maxDataAge),
+                           let lastWeek = snap.lastWeekByNow, let cutoff = snap.lastWeekCutoff {
+                            Text(ComparisonText.title(cutoff) + ": " + Money.formatShort(lastWeek, currency: snap.totalCurrency))
+                                .font(T.caption)
+                                .monospacedDigit()
+                                .foregroundStyle(P.textMuted)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                                .padding(.top, 2)
+                        }
                         Spacer(minLength: 0)
-                        StatusText(snap: snap, today: today)
+                        StatusText(snap: snap, today: today, date: date)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                     BandStackView(count: today ? snap.salesCount : 0)
@@ -192,7 +202,7 @@ struct AccountsWidgetView: View {
                     ForEach(Array(snap.rows.prefix(maxRows).enumerated()), id: \.offset) { _, row in
                         HStack(alignment: .firstTextBaseline, spacing: DS.Space.related - 2) {
                             Text(row.label).font(T.title).foregroundStyle(P.text)
-                            if row.isStale {
+                            if row.isStale(at: date, maxAge: AppModel.maxDataAge) {
                                 Text("couldn't refresh").font(T.small).foregroundStyle(P.warning)
                             }
                             Spacer(minLength: DS.Space.related)
@@ -314,9 +324,20 @@ struct BandStackView: View {
     }
 }
 
+/// The comparison with the same weekday last week. Neutral words, never a coloured "+%".
+enum ComparisonText {
+    /// "Last Thu by now", with the weekday of the LA day it compares with.
+    static func title(_ cutoff: Date) -> String {
+        var style = Date.FormatStyle.dateTime.weekday(.abbreviated)
+        style.timeZone = DayWindow.losAngeles
+        return "Last \(cutoff.formatted(style)) by now"
+    }
+}
+
 struct StatusText: View {
     let snap: WidgetSnapshot
     let today: Bool
+    let date: Date
 
     var body: some View {
         Group {
@@ -324,11 +345,12 @@ struct StatusText: View {
                 Text("New day, waiting for update")
             } else if snap.totalIsIncomplete {
                 Text("Some accounts missing").foregroundStyle(P.warning)
-            } else if snap.totalIsStale {
-                Text("Couldn't refresh · \(snap.generatedAt.formatted(date: .omitted, time: .shortened))")
+            } else if snap.isTotalStale(at: date, maxAge: AppModel.maxDataAge) {
+                // The time of the last good data, not of the failed attempt.
+                Text("Couldn't refresh · \((snap.totalAsOf ?? snap.generatedAt).formatted(date: .omitted, time: .shortened))")
                     .foregroundStyle(P.warning)
             } else {
-                Text(snap.generatedAt, format: .dateTime.hour().minute())
+                Text(snap.totalAsOf ?? snap.generatedAt, format: .dateTime.hour().minute())
             }
         }
         .font(T.caption)

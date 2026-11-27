@@ -14,10 +14,15 @@ struct Account: Codable, Identifiable, Equatable {
 @MainActor @Observable
 final class AppModel {
     static let pollInterval: Duration = .seconds(30)
+    /// Older than this (three missed polls) and a value counts as stale, even with no error.
+    static let maxDataAge: TimeInterval = 90
 
     private(set) var accounts: [Account] = []
     private(set) var readings: [UUID: AccountReading] = [:]
+    /// When the latest refresh ran. Only moves when a refresh runs.
     private(set) var now = Date()
+    /// Wall clock, moved every minute by `tick()` whether or not refreshes run.
+    private(set) var clock = Date()
     private(set) var isRefreshing = false
     private(set) var isPaused = false
     /// Today's sales across all accounts, newest first.
@@ -67,6 +72,11 @@ final class AppModel {
         for a in accounts {
             var r = AccountReading(id: a.id, label: a.label)
             r.net.recordSuccess(NetSnapshot(byCurrency: ["usd": names[a.label]!], settlementCurrencies: ["usd"], window: window, fetchedAt: .now))
+            let lastWeek = Baseline.window(for: .now)
+            r.baseline.recordSuccess(BaselineDay(
+                transactions: [BalanceTransaction(id: "b-\(a.label)", amount: names[a.label]! * 4 / 5, currency: "usd",
+                                                  created: lastWeek.startUnix + 1, type: "charge", reportingCategory: "charge")],
+                window: lastWeek, fetchedAt: .now))
             readings[a.id] = r
         }
         let people = [("Sarah", "Austin, US", "Pro monthly", Int64(4900), Sale.Kind.new),
@@ -142,6 +152,18 @@ final class AppModel {
         guard minutes >= prefs.summaryMinutes, prefs.summaryLastShown.map({ $0 < today }) ?? true else { return }
         prefs.summaryLastShown = today
         onSummaryDue?(daySummary)
+    }
+
+    /// The time to judge freshness and "is it still today" against: the later of the two clocks.
+    var wallClock: Date { max(now, clock) }
+
+    /// Today's total failed to refresh or has gone too long without one.
+    var totalIsStale: Bool { summary.totalIsStale || Freshness.isOutdated(summary.totalAsOf, at: wallClock, maxAge: Self.maxDataAge) }
+
+    /// Called every minute: moves the wall clock and checks for the evening summary.
+    func tick(at date: Date = .now) {
+        clock = date
+        checkEveningSummary(at: date)
     }
 
     var lastUpdated: Date? {

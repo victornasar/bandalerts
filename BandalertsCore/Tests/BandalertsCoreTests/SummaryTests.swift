@@ -85,3 +85,43 @@ struct SummaryTests {
         #expect(s.total == 10500 && !s.totalIsStale)
     }
 }
+
+@Suite("Age-based staleness")
+struct FreshnessTests {
+    func reading(fetchedAt: Date, amount: Int64 = 1000) -> AccountReading {
+        var r = AccountReading(id: UUID(), label: "A")
+        r.net.recordSuccess(NetSnapshot(byCurrency: ["usd": amount], settlementCurrencies: ["usd"],
+                                        window: DayWindow.containing(fetchedAt), fetchedAt: fetchedAt))
+        return r
+    }
+
+    @Test func outdatedOnlyPastMaxAgeAndNeverWithoutAValue() {
+        let t = LA.nov26Noon
+        #expect(!Freshness.isOutdated(t, at: t.addingTimeInterval(90), maxAge: 90))
+        #expect(Freshness.isOutdated(t, at: t.addingTimeInterval(91), maxAge: 90))
+        #expect(!Freshness.isOutdated(nil, at: t.addingTimeInterval(10_000), maxAge: 90))
+    }
+
+    @Test func totalIsAsOfTheOldestContributingFetch() {
+        let older = LA.nov26Noon, newer = LA.nov26Noon.addingTimeInterval(60)
+        let s = Summary.make([reading(fetchedAt: newer), reading(fetchedAt: older)], now: newer)
+        #expect(s.totalAsOf == older)
+        #expect(s.rows.map(\.fetchedAt) == [newer, older])
+    }
+
+    @Test func snapshotGoesStaleWithAgeEvenWithoutAnError() {
+        let fetched = LA.nov26Noon
+        let snap = WidgetSnapshot(summary: Summary.make([reading(fetchedAt: fetched)], now: fetched), now: fetched)
+        #expect(!snap.totalIsStale)
+        #expect(!snap.isTotalStale(at: fetched.addingTimeInterval(60), maxAge: 90))
+        #expect(snap.isTotalStale(at: fetched.addingTimeInterval(120), maxAge: 90))
+        #expect(!snap.rows[0].isStale(at: fetched.addingTimeInterval(60), maxAge: 90))
+        #expect(snap.rows[0].isStale(at: fetched.addingTimeInterval(120), maxAge: 90))
+    }
+
+    @Test func noTotalMeansNoAsOf() {
+        let s = Summary.make([AccountReading(id: UUID(), label: "Empty")], now: LA.nov26Noon)
+        #expect(s.totalAsOf == nil)
+        #expect(!WidgetSnapshot(summary: s, now: LA.nov26Noon).isTotalStale(at: LA.nov27Noon, maxAge: 90))
+    }
+}

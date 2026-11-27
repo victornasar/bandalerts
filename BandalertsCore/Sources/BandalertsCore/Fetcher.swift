@@ -7,6 +7,8 @@ public enum AccountFetcher {
                                timeZone: TimeZone = DayWindow.losAngeles) async -> AccountReading {
         var updated = reading
         let window = DayWindow.containing(now, in: timeZone)
+        let baselineWindow = Baseline.window(for: now, in: timeZone)
+        let needsBaseline = reading.baseline(for: now, timeZone: timeZone) == nil
 
         async let netResult: Result<NetSnapshot, Error> = {
             do {
@@ -25,6 +27,15 @@ public enum AccountFetcher {
             } catch { return .failure(error) }
         }()
 
+        // Fetched once per day; until it succeeds, retried on each refresh.
+        async let baselineResult: Result<BaselineDay, Error>? = {
+            guard needsBaseline else { return nil }
+            do {
+                let t = try await client.balanceTransactions(in: baselineWindow)
+                return .success(BaselineDay(transactions: t, window: baselineWindow, fetchedAt: now))
+            } catch { return .failure(error) }
+        }()
+
         switch await netResult {
         case .success(let snap): updated.net.recordSuccess(snap)
         case .failure(let error) where isCancellation(error): break   // leave state as it was
@@ -34,6 +45,12 @@ public enum AccountFetcher {
         case .success(let snap): updated.mrr.recordSuccess(snap)
         case .failure(let error) where isCancellation(error): break
         case .failure(let error): updated.mrr.recordFailure(error.localizedDescription)
+        }
+        switch await baselineResult {
+        case .success(let day): updated.baseline.recordSuccess(day)
+        case .failure(let error) where isCancellation(error): break
+        case .failure(let error): updated.baseline.recordFailure(error.localizedDescription)
+        case nil: break
         }
         return updated
     }
