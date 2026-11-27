@@ -1,0 +1,13 @@
+{
+  "object": "list",
+  "url": "/v1/balance_transactions",
+  "has_more": false,
+  "data": [
+    {"id": "txn_004", "object": "balance_transaction", "amount": -500, "currency": "usd", "created": 1795723400, "fee": 0, "net": -500, "status": "available", "type": "payment_refund", "reporting_category": "refund", "source": "pyr_004"},
+    {"id": "txn_005", "object": "balance_transaction", "amount": -3000, "currency": "usd", "created": 1795723500, "fee": 1500, "net": -4500, "status": "available", "type": "adjustment", "reporting_category": "dispute", "source": "dp_005"},
+    {"id": "txn_006", "object": "balance_transaction", "amount": 1000, "currency": "usd", "created": 1795723600, "fee": 0, "net": 1000, "status": "available", "type": "adjustment", "reporting_category": "dispute_reversal", "source": "dp_006"},
+    {"id": "txn_007", "object": "balance_transaction", "amount": -200, "currency": "usd", "created": 1795723700, "fee": 0, "net": -200, "status": "available", "type": "stripe_fee", "reporting_category": "fee", "source": null},
+    {"id": "txn_008", "object": "balance_transaction", "amount": -50000, "currency": "usd", "created": 1795723800, "fee": 0, "net": -50000, "status": "pending", "type": "payout", "reporting_category": "payout", "source": "po_008"},
+    {"id": "txn_009", "object": "balance_transaction", "amount": 7777, "currency": "usd", "created": 1795679999, "fee": 256, "net": 7521, "status": "available", "type": "charge", "reporting_category": "charge", "source": "ch_009"}
+  ]
+}

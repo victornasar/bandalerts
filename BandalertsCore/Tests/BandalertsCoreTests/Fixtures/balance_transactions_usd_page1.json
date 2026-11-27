@@ -1,0 +1,10 @@
+{
+  "object": "list",
+  "url": "/v1/balance_transactions",
+  "has_more": true,
+  "data": [
+    {"id": "txn_001", "object": "balance_transaction", "amount": 10000, "currency": "usd", "created": 1795680000, "fee": 320, "net": 9680, "status": "pending", "type": "charge", "reporting_category": "charge", "source": "ch_001"},
+    {"id": "txn_002", "object": "balance_transaction", "amount": 5000, "currency": "usd", "created": 1795723200, "fee": 40, "net": 4960, "status": "pending", "type": "payment", "reporting_category": "charge", "source": "py_002"},
+    {"id": "txn_003", "object": "balance_transaction", "amount": -2000, "currency": "usd", "created": 1795723300, "fee": 0, "net": -2000, "status": "available", "type": "refund", "reporting_category": "refund", "source": "re_003"}
+  ]
+}

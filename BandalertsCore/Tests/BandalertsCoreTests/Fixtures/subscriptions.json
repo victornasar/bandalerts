@@ -1,0 +1,322 @@
+{
+ "object": "list",
+ "url": "/v1/subscriptions",
+ "has_more": false,
+ "data": [
+  {
+   "id": "sub_monthly",
+   "object": "subscription",
+   "status": "active",
+   "currency": "usd",
+   "items": {
+    "object": "list",
+    "has_more": false,
+    "url": "/v1/subscription_items?subscription=sub_monthly",
+    "data": [
+     {
+      "id": "si_sub_monthly_0",
+      "object": "subscription_item",
+      "quantity": 1,
+      "price": {
+       "id": "price_m",
+       "object": "price",
+       "active": true,
+       "currency": "usd",
+       "unit_amount": 2900,
+       "unit_amount_decimal": "2900",
+       "billing_scheme": "per_unit",
+       "type": "recurring",
+       "recurring": {
+        "interval": "month",
+        "interval_count": 1,
+        "usage_type": "licensed",
+        "aggregate_usage": null,
+        "trial_period_days": null
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "sub_yearly",
+   "object": "subscription",
+   "status": "active",
+   "currency": "usd",
+   "items": {
+    "object": "list",
+    "has_more": false,
+    "url": "/v1/subscription_items?subscription=sub_yearly",
+    "data": [
+     {
+      "id": "si_sub_yearly_0",
+      "object": "subscription_item",
+      "quantity": 1,
+      "price": {
+       "id": "price_y",
+       "object": "price",
+       "active": true,
+       "currency": "usd",
+       "unit_amount": 30000,
+       "unit_amount_decimal": "30000",
+       "billing_scheme": "per_unit",
+       "type": "recurring",
+       "recurring": {
+        "interval": "year",
+        "interval_count": 1,
+        "usage_type": "licensed",
+        "aggregate_usage": null,
+        "trial_period_days": null
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "sub_qty3",
+   "object": "subscription",
+   "status": "active",
+   "currency": "usd",
+   "items": {
+    "object": "list",
+    "has_more": false,
+    "url": "/v1/subscription_items?subscription=sub_qty3",
+    "data": [
+     {
+      "id": "si_sub_qty3_0",
+      "object": "subscription_item",
+      "quantity": 3,
+      "price": {
+       "id": "price_seat",
+       "object": "price",
+       "active": true,
+       "currency": "usd",
+       "unit_amount": 1000,
+       "unit_amount_decimal": "1000",
+       "billing_scheme": "per_unit",
+       "type": "recurring",
+       "recurring": {
+        "interval": "month",
+        "interval_count": 1,
+        "usage_type": "licensed",
+        "aggregate_usage": null,
+        "trial_period_days": null
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "sub_weekly",
+   "object": "subscription",
+   "status": "active",
+   "currency": "usd",
+   "items": {
+    "object": "list",
+    "has_more": false,
+    "url": "/v1/subscription_items?subscription=sub_weekly",
+    "data": [
+     {
+      "id": "si_sub_weekly_0",
+      "object": "subscription_item",
+      "quantity": 1,
+      "price": {
+       "id": "price_w",
+       "object": "price",
+       "active": true,
+       "currency": "usd",
+       "unit_amount": 1200,
+       "unit_amount_decimal": "1200",
+       "billing_scheme": "per_unit",
+       "type": "recurring",
+       "recurring": {
+        "interval": "week",
+        "interval_count": 1,
+        "usage_type": "licensed",
+        "aggregate_usage": null,
+        "trial_period_days": null
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "sub_quarterly",
+   "object": "subscription",
+   "status": "active",
+   "currency": "usd",
+   "items": {
+    "object": "list",
+    "has_more": false,
+    "url": "/v1/subscription_items?subscription=sub_quarterly",
+    "data": [
+     {
+      "id": "si_sub_quarterly_0",
+      "object": "subscription_item",
+      "quantity": 1,
+      "price": {
+       "id": "price_q",
+       "object": "price",
+       "active": true,
+       "currency": "usd",
+       "unit_amount": 9000,
+       "unit_amount_decimal": "9000",
+       "billing_scheme": "per_unit",
+       "type": "recurring",
+       "recurring": {
+        "interval": "month",
+        "interval_count": 3,
+        "usage_type": "licensed",
+        "aggregate_usage": null,
+        "trial_period_days": null
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "sub_trial",
+   "object": "subscription",
+   "status": "trialing",
+   "currency": "usd",
+   "items": {
+    "object": "list",
+    "has_more": false,
+    "url": "/v1/subscription_items?subscription=sub_trial",
+    "data": [
+     {
+      "id": "si_sub_trial_0",
+      "object": "subscription_item",
+      "quantity": 1,
+      "price": {
+       "id": "price_t",
+       "object": "price",
+       "active": true,
+       "currency": "usd",
+       "unit_amount": 9999,
+       "unit_amount_decimal": "9999",
+       "billing_scheme": "per_unit",
+       "type": "recurring",
+       "recurring": {
+        "interval": "month",
+        "interval_count": 1,
+        "usage_type": "licensed",
+        "aggregate_usage": null,
+        "trial_period_days": null
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "sub_canceled",
+   "object": "subscription",
+   "status": "canceled",
+   "currency": "usd",
+   "items": {
+    "object": "list",
+    "has_more": false,
+    "url": "/v1/subscription_items?subscription=sub_canceled",
+    "data": [
+     {
+      "id": "si_sub_canceled_0",
+      "object": "subscription_item",
+      "quantity": 1,
+      "price": {
+       "id": "price_c",
+       "object": "price",
+       "active": true,
+       "currency": "usd",
+       "unit_amount": 9999,
+       "unit_amount_decimal": "9999",
+       "billing_scheme": "per_unit",
+       "type": "recurring",
+       "recurring": {
+        "interval": "month",
+        "interval_count": 1,
+        "usage_type": "licensed",
+        "aggregate_usage": null,
+        "trial_period_days": null
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "sub_metered",
+   "object": "subscription",
+   "status": "active",
+   "currency": "usd",
+   "items": {
+    "object": "list",
+    "has_more": false,
+    "url": "/v1/subscription_items?subscription=sub_metered",
+    "data": [
+     {
+      "id": "si_sub_metered_0",
+      "object": "subscription_item",
+      "quantity": null,
+      "price": {
+       "id": "price_meter",
+       "object": "price",
+       "active": true,
+       "currency": "usd",
+       "unit_amount": 5,
+       "unit_amount_decimal": "5",
+       "billing_scheme": "per_unit",
+       "type": "recurring",
+       "recurring": {
+        "interval": "month",
+        "interval_count": 1,
+        "usage_type": "metered",
+        "aggregate_usage": null,
+        "trial_period_days": null
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "sub_eur",
+   "object": "subscription",
+   "status": "active",
+   "currency": "eur",
+   "items": {
+    "object": "list",
+    "has_more": false,
+    "url": "/v1/subscription_items?subscription=sub_eur",
+    "data": [
+     {
+      "id": "si_sub_eur_0",
+      "object": "subscription_item",
+      "quantity": 1,
+      "price": {
+       "id": "price_eur",
+       "object": "price",
+       "active": true,
+       "currency": "eur",
+       "unit_amount": 1000,
+       "unit_amount_decimal": "1000",
+       "billing_scheme": "per_unit",
+       "type": "recurring",
+       "recurring": {
+        "interval": "month",
+        "interval_count": 1,
+        "usage_type": "licensed",
+        "aggregate_usage": null,
+        "trial_period_days": null
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,3 @@
+{"object": "balance", "livemode": false,
+ "available": [{"amount": 9000, "currency": "eur", "source_types": {"card": 9000}}],
+ "pending": [{"amount": 0, "currency": "eur", "source_types": {"card": 0}}]}

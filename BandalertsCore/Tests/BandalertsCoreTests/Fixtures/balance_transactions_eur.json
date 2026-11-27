@@ -1,0 +1,8 @@
+{
+  "object": "list",
+  "url": "/v1/balance_transactions",
+  "has_more": false,
+  "data": [
+    {"id": "txn_e01", "object": "balance_transaction", "amount": 4200, "currency": "eur", "created": 1795700000, "fee": 150, "net": 4050, "status": "pending", "type": "charge", "reporting_category": "charge", "source": "ch_e01"}
+  ]
+}

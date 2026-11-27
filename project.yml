@@ -1,0 +1,85 @@
+name: bandalerts
+options:
+  bundleIdPrefix: local.bandalerts
+  deploymentTarget:
+    macOS: "27.0"
+  createIntermediateGroups: true
+packages:
+  BandalertsCore:
+    path: BandalertsCore
+targets:
+  bandalerts:
+    type: application
+    platform: macOS
+    sources:
+      - App
+    dependencies:
+      - package: BandalertsCore
+      - target: BandAlertsWidget
+    entitlements:
+      path: App/BandAlerts.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - XHTGG94645.bandalerts
+    settings:
+      base:
+        PRODUCT_NAME: "Band Alerts"
+        PRODUCT_MODULE_NAME: bandalerts
+        PRODUCT_BUNDLE_IDENTIFIER: local.bandalerts.app
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSUIElement: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_CFBundleDisplayName: "Band Alerts"
+        INFOPLIST_KEY_NSHumanReadableCopyright: ""
+        # Local-only signing: ad hoc ("Sign to Run Locally"), no Apple account needed.
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        DEVELOPMENT_TEAM: ""
+        ENABLE_APP_SANDBOX: NO
+        ENABLE_HARDENED_RUNTIME: NO
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+  BandAlertsWidget:
+    type: app-extension
+    platform: macOS
+    sources:
+      - Widget
+    dependencies:
+      - package: BandalertsCore
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Band Alerts
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Widget/BandAlertsWidget.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups:
+          - XHTGG94645.bandalerts
+    settings:
+      base:
+        PRODUCT_NAME: BandAlertsWidget
+        PRODUCT_BUNDLE_IDENTIFIER: local.bandalerts.app.widget
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "6.0"
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        DEVELOPMENT_TEAM: ""
+        ENABLE_HARDENED_RUNTIME: NO
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+        SKIP_INSTALL: YES
+schemes:
+  bandalerts:
+    build:
+      targets:
+        bandalerts: all
+    test:
+      targets:
+        - package: BandalertsCore/BandalertsCoreTests
