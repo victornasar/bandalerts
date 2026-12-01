@@ -5,7 +5,8 @@ Codebase name: `bandalerts` (project, target, scheme, bundle ID, Keychain servic
 Personal macOS desktop app showing today's Stripe net volume (America/Los_Angeles day) across several Stripe accounts, approximate MRR and each sale: a desk window of draggable widgets, a slide-down sale card, and a menu bar total. Visual rules: DIRECTION.md.
 
 - Money logic lives in `BandalertsCore/` (Swift package). Test with `cd BandalertsCore && swift test`.
-- App target lives in `App/`. Project is generated from `project.yml` with `xcodegen generate`; build with `xcodebuild -project bandalerts.xcodeproj -scheme bandalerts -configuration Debug build`.
+- App target lives in `App/`. Build without Xcode: `./scripts/build-app.sh` (SwiftPM + ad-hoc signed `.app`). Do not use `xcodebuild` / XcodeGen for day-to-day builds.
+- Brand images: `App/Resources/*.svg` and `AppIcon.icns` via `BrandImages` / `Bundle.main`. Keep `Assets.xcassets` as source reference only (no `actool`).
 - Stripe keys live only in the macOS Keychain. Never put keys in source, config, logs, UserDefaults, fixtures, or git.
 
 ## Hechent

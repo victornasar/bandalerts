@@ -191,7 +191,7 @@ struct SaleBannerView: View {
 /// The logomark in white on a darker tile.
 struct BandMark: View {
     var body: some View {
-        Image("MenuBarIcon")
+        Image(nsImage: BrandImages.menuBarIcon())
             .renderingMode(.template)
             .resizable()
             .scaledToFit()

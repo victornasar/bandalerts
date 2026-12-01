@@ -20,7 +20,7 @@ struct MenuBarLabel: View {
             if warning {
                 Image(systemName: "exclamationmark.circle").font(.system(size: 14, weight: .medium))
             } else {
-                Image("MenuBarIcon").renderingMode(.template).resizable().scaledToFit().frame(width: 16, height: 16)
+                Image(nsImage: BrandImages.menuBarIcon()).renderingMode(.template).resizable().scaledToFit().frame(width: 16, height: 16)
             }
             if let text {
                 Text(text).font(.system(size: 13, weight: .medium)).monospacedDigit()

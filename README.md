@@ -6,21 +6,27 @@ A personal macOS desktop app that shows today's Stripe net volume across several
 
 ## Build and run
 
-Requirements: macOS 27, Xcode 27, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`) only if you change `project.yml`.
+Requirements: macOS 26+, [Xcode Command Line Tools](https://developer.apple.com/download/all/) (not the Xcode app). No Apple Developer account.
 
 ```bash
 cd ~/Documents/bandalerts
-xcodegen generate                      # only after editing project.yml
-xcodebuild -project bandalerts.xcodeproj -scheme bandalerts -configuration Release -derivedDataPath build build
-rm -rf "/Applications/Band Alerts.app" && ditto "build/Build/Products/Release/Band Alerts.app" "/Applications/Band Alerts.app"
+./scripts/build-app.sh                 # release → dist/ + /Applications/Band Alerts.app
 open "/Applications/Band Alerts.app"
 ```
 
-Run it from `/Applications`. Run the money-logic tests with:
+`./scripts/build-app.sh debug` for a debug build. Set `BANDALERTS_SKIP_INSTALL=1` to only write `dist/Band Alerts.app`.
+
+The script pins `SDKROOT` to the macOS 26 SDK when present: the 27 SDK's SwiftUI needs an Xcode-only macro plugin (`SwiftUIMacros`), while SDK 26 still builds with Command Line Tools alone.
+
+Money-logic tests:
 
 ```bash
 cd BandalertsCore && swift test
 ```
+
+(`swift test` on CLT 27 may need `-Xswiftc -plugin-path -Xswiftc /Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing` and the same SDK 26 pin.)
+
+Legacy `project.yml` / `bandalerts.xcodeproj` are unused; keep them only as historical reference.
 
 ## Setup (about 2 minutes)
 
@@ -69,13 +75,15 @@ Release builds run with the hardened runtime (blocks code injection) and without
 
 The app is ad hoc signed ("Sign to Run Locally"), so no Apple account is needed. Because an ad hoc signature changes on every rebuild, macOS may ask "Band Alerts wants to use your confidential information stored in Keychain" the first time a new build reads a key. Click **Always Allow**.
 
-To stop these prompts, sign in to Xcode with a free Apple ID ("Personal Team") and set `DEVELOPMENT_TEAM` and `CODE_SIGN_IDENTITY: "Apple Development"` in `project.yml`. A paid developer account is not needed for anything here.
+A paid Apple Developer account is not needed for anything here.
 
 ## Layout
 
 ```
-App/                 SwiftUI desk window and widgets, sale card, menu bar, settings, Keychain, sleep/lock handling
+App/                 SwiftUI desk, widgets, sale card, menu bar, settings, Keychain, sleep/lock
+App/Resources/       Brand SVGs + AppIcon.icns (loaded via Bundle.main; no actool)
 BandalertsCore/      Swift package: LA day window, net volume, MRR, Stripe client, totals/staleness
   Tests/.../Fixtures Hand-written Stripe-shaped JSON (no live data)
-project.yml          XcodeGen spec (bandalerts.xcodeproj is generated from it)
+Package.swift        SwiftPM app package (depends on BandalertsCore)
+scripts/build-app.sh Assemble, ad-hoc sign, install Band Alerts.app
 ```

@@ -10,7 +10,7 @@ private typealias T = DS.Typography
 struct Logomark: View {
     var size: CGFloat
     var body: some View {
-        Image("Logomark")
+        Image(nsImage: BrandImages.logomark())
             .renderingMode(.original)
             .resizable()
             .scaledToFit()
